@@ -10,7 +10,7 @@
  */
 export const en = {
   // Page titles
-  'title.landing': 'Free Online Timestamp Camera with GPS Location | SpotCam',
+  'title.landing': 'Timestamp Camera with GPS Location, No Install Needed | SpotCam',
   'title.camera': 'Camera | SpotCam',
   'title.gallery': 'Gallery | SpotCam',
   'title.privacy': 'Privacy Policy | SpotCam',
