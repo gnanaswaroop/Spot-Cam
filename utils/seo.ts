@@ -25,7 +25,7 @@ export interface SeoPage {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const DESCRIPTION = 'Free online timestamp camera. Stamps the date, time, GPS location and address onto every photo and video. Private: nothing leaves your device.';
+const DESCRIPTION = 'Free timestamp camera in your browser. Stamps the date, time, GPS location and address onto every photo and video. No install. Private: nothing leaves your device.';
 const LANDING_TITLE = PAGE_TITLES.landing;
 const LANDING_DESCRIPTION =
   'Free timestamp camera in your browser: photos and videos with the date, time, GPS location and address stamped on. No app, no sign-up, nothing uploaded.';
