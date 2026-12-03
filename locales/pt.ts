@@ -302,6 +302,7 @@ export const pt: Messages = {
   'ttl.week': '7 dias',
   'ttl.month': '30 dias',
   'settings.photos.heading': 'Fotos salvas',
+  'settings.friend.heading': 'Indique a um amigo',
   'settings.photos.none': 'Nenhuma foto salva.',
   'settings.photos.count.one': '{count} foto salva neste aparelho.',
   'settings.photos.count.other': '{count} fotos salvas neste aparelho.',

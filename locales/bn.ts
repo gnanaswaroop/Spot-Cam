@@ -302,6 +302,7 @@ export const bn: Messages = {
   'ttl.week': '৭ দিন',
   'ttl.month': '৩০ দিন',
   'settings.photos.heading': 'সেভ করা ছবি',
+  'settings.friend.heading': 'একজন বন্ধুকে বলুন',
   'settings.photos.none': 'কোনো ছবি সেভ করা নেই।',
   'settings.photos.count.one': 'এই ডিভাইসে {count}টি ছবি সেভ করা আছে।',
   'settings.photos.count.other': 'এই ডিভাইসে {count}টি ছবি সেভ করা আছে।',

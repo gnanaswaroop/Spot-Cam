@@ -302,6 +302,7 @@ export const tr: Messages = {
   'ttl.week': '7 gün',
   'ttl.month': '30 gün',
   'settings.photos.heading': 'Kayıtlı fotoğraflar',
+  'settings.friend.heading': 'Bir arkadaşına anlat',
   'settings.photos.none': 'Kayıtlı fotoğraf yok.',
   'settings.photos.count.one': 'Bu cihazda {count} fotoğraf kayıtlı.',
   'settings.photos.count.other': 'Bu cihazda {count} fotoğraf kayıtlı.',

@@ -317,6 +317,7 @@ export const en = {
   'ttl.week': '7 days',
   'ttl.month': '30 days',
   'settings.photos.heading': 'Saved photos',
+  'settings.friend.heading': 'Tell a friend',
   'settings.photos.none': 'No photos saved.',
   'settings.photos.count.one': '{count} photo saved on this device.',
   'settings.photos.count.other': '{count} photos saved on this device.',

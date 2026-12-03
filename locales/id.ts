@@ -302,6 +302,7 @@ export const id: Messages = {
   'ttl.week': '7 hari',
   'ttl.month': '30 hari',
   'settings.photos.heading': 'Foto tersimpan',
+  'settings.friend.heading': 'Beri tahu teman',
   'settings.photos.none': 'Tidak ada foto tersimpan.',
   'settings.photos.count.one': '{count} foto tersimpan di perangkat ini.',
   'settings.photos.count.other': '{count} foto tersimpan di perangkat ini.',

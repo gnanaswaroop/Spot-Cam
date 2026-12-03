@@ -32,6 +32,7 @@ import {
 } from '../utils/settings';
 import { PHOTO_TTL_OPTIONS, expiredCount } from '../utils/photoExpiry';
 import { MAP_SERVICES, shareSignature, type MapService } from '../utils/maps';
+import { SHARE_SITE_MESSAGE, shareWebsite } from '../utils/shareSite';
 import { AppHeader } from './AppHeader';
 import { LANGUAGES, activateLanguage, isLanguage, useT } from '../utils/i18n';
 
@@ -176,6 +177,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
     setVideoMaxMinutes(minutes);
     setVideoMinutes(minutes);
     setStatus(t('settings.video.stops', { time: minutesLabel(minutes) }));
+  };
+  /** Tells a friend about the website (the link, not a photo), through the same share window as the landing page. */
+  const tellFriend = async () => {
+    const url = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+    const result = await shareWebsite({ share: navigator.share?.bind(navigator), clipboard: navigator.clipboard }, url, t('share.website'));
+    const message = SHARE_SITE_MESSAGE[result];
+    if (message) setStatus(t(message));
   };
 
   // How long photos are kept. A choice that would remove photos that are already saved asks first.
@@ -449,6 +457,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
             }}
             disabled={photoCount === 0}
           />
+        </Section>
+
+        <Section id="friend-heading" title={t('settings.friend.heading')}>
+          <button
+            type="button"
+            onClick={tellFriend}
+            className="min-h-11 rounded-full bg-blue-600 px-6 font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500"
+          >
+            {t('landing.shareSite')}
+          </button>
         </Section>
       </main>
     </div>

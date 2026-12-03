@@ -302,6 +302,7 @@ export const ko: Messages = {
   'ttl.week': '7일',
   'ttl.month': '30일',
   'settings.photos.heading': '저장된 사진',
+  'settings.friend.heading': '친구에게 알려주기',
   'settings.photos.none': '저장된 사진이 없어요.',
   'settings.photos.count.one': '이 기기에 사진 {count}장이 저장되어 있어요.',
   'settings.photos.count.other': '이 기기에 사진 {count}장이 저장되어 있어요.',

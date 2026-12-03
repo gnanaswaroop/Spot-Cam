@@ -9,7 +9,7 @@ import { rich, translate, useT } from '../utils/i18n';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
-import { shareWebsite, type ShareSiteResult } from '../utils/shareSite';
+import { SHARE_SITE_MESSAGE, shareWebsite } from '../utils/shareSite';
 
 // Bundled sample photo (public/sample.jpg). BASE_URL keeps it working whatever path the site is served from.
 const SAMPLE_URL = `${import.meta.env.BASE_URL}sample.jpg`;
@@ -152,12 +152,6 @@ const SampleViewer = ({ onClose, onShare }: { onClose: () => void; onShare: () =
   );
 };
 
-const SHARE_SITE_MESSAGE: Record<ShareSiteResult, 'landing.linkCopied' | 'landing.linkFailed' | null> = {
-  shared: null,
-  cancelled: null,
-  copied: 'landing.linkCopied',
-  failed: 'landing.linkFailed',
-};
 
 const StartButton = ({
   onStart,

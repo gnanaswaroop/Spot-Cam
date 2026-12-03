@@ -302,6 +302,7 @@ export const ur: Messages = {
   'ttl.week': '7 دن',
   'ttl.month': '30 دن',
   'settings.photos.heading': 'محفوظ تصویریں',
+  'settings.friend.heading': 'کسی دوست کو بتائیں',
   'settings.photos.none': 'کوئی تصویر محفوظ نہیں۔',
   'settings.photos.count.one': 'اس ڈیوائس پر {count} تصویر محفوظ ہے۔',
   'settings.photos.count.other': 'اس ڈیوائس پر {count} تصویریں محفوظ ہیں۔',

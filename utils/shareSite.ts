@@ -10,6 +10,14 @@ export const SHARE_TEXT =
 
 export type ShareSiteResult = 'shared' | 'copied' | 'cancelled' | 'failed';
 
+/** What to say after sharing: nothing when the share window did the job, otherwise what happened to the link. */
+export const SHARE_SITE_MESSAGE: Record<ShareSiteResult, 'landing.linkCopied' | 'landing.linkFailed' | null> = {
+  shared: null,
+  cancelled: null,
+  copied: 'landing.linkCopied',
+  failed: 'landing.linkFailed',
+};
+
 interface ShareEnvironment {
   share?: (data: { title: string; text: string; url: string }) => Promise<void>;
   clipboard?: { writeText: (text: string) => Promise<void> };
