@@ -302,6 +302,7 @@ export const de: Messages = {
   'ttl.week': '7 Tage',
   'ttl.month': '30 Tage',
   'settings.photos.heading': 'Gespeicherte Fotos',
+  'settings.friend.heading': 'Freunde informieren',
   'settings.photos.none': 'Keine Fotos gespeichert.',
   'settings.photos.count.one': '{count} Foto auf diesem Gerät gespeichert.',
   'settings.photos.count.other': '{count} Fotos auf diesem Gerät gespeichert.',

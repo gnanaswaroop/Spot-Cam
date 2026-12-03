@@ -302,6 +302,7 @@ export const ja: Messages = {
   'ttl.week': '7日',
   'ttl.month': '30日',
   'settings.photos.heading': '保存した写真',
+  'settings.friend.heading': '友だちに教える',
   'settings.photos.none': '保存した写真はありません。',
   'settings.photos.count.one': 'この端末に写真が{count}枚保存されています。',
   'settings.photos.count.other': 'この端末に写真が{count}枚保存されています。',

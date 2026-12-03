@@ -304,6 +304,7 @@ export const ru: Messages = {
   'ttl.week': '7 дней',
   'ttl.month': '30 дней',
   'settings.photos.heading': 'Сохранённые фото',
+  'settings.friend.heading': 'Расскажите другу',
   'settings.photos.none': 'Сохранённых фото нет.',
   'settings.photos.count.one': 'Фото на этом устройстве: {count}.',
   'settings.photos.count.other': 'Фото на этом устройстве: {count}.',

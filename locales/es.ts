@@ -302,6 +302,7 @@ export const es: Messages = {
   'ttl.week': '7 días',
   'ttl.month': '30 días',
   'settings.photos.heading': 'Fotos guardadas',
+  'settings.friend.heading': 'Recomendar a un amigo',
   'settings.photos.none': 'No hay fotos guardadas.',
   'settings.photos.count.one': '{count} foto guardada en este dispositivo.',
   'settings.photos.count.other': '{count} fotos guardadas en este dispositivo.',

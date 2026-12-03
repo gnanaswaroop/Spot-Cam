@@ -304,6 +304,7 @@ export const ar: Messages = {
   'ttl.week': '7 أيام',
   'ttl.month': '30 يومًا',
   'settings.photos.heading': 'الصور المحفوظة',
+  'settings.friend.heading': 'أخبر صديقًا',
   'settings.photos.none': 'لا توجد صور محفوظة.',
   'settings.photos.count.one': 'الصور المحفوظة على هذا الجهاز: {count}.',
   'settings.photos.count.other': 'الصور المحفوظة على هذا الجهاز: {count}.',

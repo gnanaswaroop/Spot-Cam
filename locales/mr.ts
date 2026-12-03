@@ -302,6 +302,7 @@ export const mr: Messages = {
   'ttl.week': '७ दिवस',
   'ttl.month': '३० दिवस',
   'settings.photos.heading': 'सेव्ह केलेले फोटो',
+  'settings.friend.heading': 'मित्राला सांगा',
   'settings.photos.none': 'कोणताही फोटो सेव्ह केलेला नाही.',
   'settings.photos.count.one': 'या डिव्हाइसवर {count} फोटो सेव्ह आहे.',
   'settings.photos.count.other': 'या डिव्हाइसवर {count} फोटो सेव्ह आहेत.',

@@ -302,6 +302,7 @@ export const te: Messages = {
   'ttl.week': '7 రోజులు',
   'ttl.month': '30 రోజులు',
   'settings.photos.heading': 'సేవ్ చేసిన ఫోటోలు',
+  'settings.friend.heading': 'ఒక స్నేహితుడికి చెప్పండి',
   'settings.photos.none': 'సేవ్ చేసిన ఫోటోలు లేవు.',
   'settings.photos.count.one': 'ఈ డివైస్‌లో {count} ఫోటో సేవ్ అయి ఉంది.',
   'settings.photos.count.other': 'ఈ డివైస్‌లో {count} ఫోటోలు సేవ్ అయి ఉన్నాయి.',

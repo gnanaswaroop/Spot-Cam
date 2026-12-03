@@ -302,6 +302,7 @@ export const kn: Messages = {
   'ttl.week': '7 ದಿನಗಳು',
   'ttl.month': '30 ದಿನಗಳು',
   'settings.photos.heading': 'ಸೇವ್ ಮಾಡಿದ ಫೋಟೋಗಳು',
+  'settings.friend.heading': 'ಒಬ್ಬ ಸ್ನೇಹಿತರಿಗೆ ತಿಳಿಸಿ',
   'settings.photos.none': 'ಯಾವುದೇ ಫೋಟೋ ಸೇವ್ ಆಗಿಲ್ಲ.',
   'settings.photos.count.one': 'ಈ ಸಾಧನದಲ್ಲಿ {count} ಫೋಟೋ ಸೇವ್ ಆಗಿದೆ.',
   'settings.photos.count.other': 'ಈ ಸಾಧನದಲ್ಲಿ {count} ಫೋಟೋಗಳು ಸೇವ್ ಆಗಿವೆ.',

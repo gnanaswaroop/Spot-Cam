@@ -302,6 +302,7 @@ export const fr: Messages = {
   'ttl.week': '7 jours',
   'ttl.month': '30 jours',
   'settings.photos.heading': 'Photos enregistrées',
+  'settings.friend.heading': 'Parler à un ami',
   'settings.photos.none': 'Aucune photo enregistrée.',
   'settings.photos.count.one': '{count} photo enregistrée sur cet appareil.',
   'settings.photos.count.other': '{count} photos enregistrées sur cet appareil.',

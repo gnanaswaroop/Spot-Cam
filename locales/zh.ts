@@ -302,6 +302,7 @@ export const zh: Messages = {
   'ttl.week': '7 天',
   'ttl.month': '30 天',
   'settings.photos.heading': '已保存的照片',
+  'settings.friend.heading': '告诉朋友',
   'settings.photos.none': '没有已保存的照片。',
   'settings.photos.count.one': '这台设备上保存了 {count} 张照片。',
   'settings.photos.count.other': '这台设备上保存了 {count} 张照片。',

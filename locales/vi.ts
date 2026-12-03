@@ -302,6 +302,7 @@ export const vi: Messages = {
   'ttl.week': '7 ngày',
   'ttl.month': '30 ngày',
   'settings.photos.heading': 'Ảnh đã lưu',
+  'settings.friend.heading': 'Giới thiệu cho bạn bè',
   'settings.photos.none': 'Chưa lưu ảnh nào.',
   'settings.photos.count.one': 'Đã lưu {count} ảnh trên thiết bị này.',
   'settings.photos.count.other': 'Đã lưu {count} ảnh trên thiết bị này.',

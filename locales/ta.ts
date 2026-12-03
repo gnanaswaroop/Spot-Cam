@@ -302,6 +302,7 @@ export const ta: Messages = {
   'ttl.week': '7 நாட்கள்',
   'ttl.month': '30 நாட்கள்',
   'settings.photos.heading': 'சேமித்த புகைப்படங்கள்',
+  'settings.friend.heading': 'ஒரு நண்பரிடம் சொல்லுங்கள்',
   'settings.photos.none': 'சேமித்த புகைப்படங்கள் இல்லை.',
   'settings.photos.count.one': 'இந்தச் சாதனத்தில் {count} புகைப்படம் சேமிக்கப்பட்டுள்ளது.',
   'settings.photos.count.other': 'இந்தச் சாதனத்தில் {count} புகைப்படங்கள் சேமிக்கப்பட்டுள்ளன.',
