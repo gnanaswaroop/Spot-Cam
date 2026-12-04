@@ -165,6 +165,7 @@ export const vi: Messages = {
   'gallery.clearSelection': 'Bỏ chọn',
   'gallery.selectAll': 'Chọn tất cả',
   'gallery.downloadSelected': 'Tải xuống mục đã chọn',
+  'gallery.shareSelected': 'Chia sẻ mục đã chọn',
   'gallery.deleteSelected': 'Xóa mục đã chọn',
   'gallery.empty': 'Chưa có ảnh nào.',
   'gallery.emptyHint': 'Quay lại máy ảnh để chụp nhé!',

@@ -19,6 +19,7 @@ import { dayLabel, type DayLabel } from '../utils/dateLabels';
 import { translate, useT } from '../utils/i18n';
 import { PHOTO_TTL_OPTIONS } from '../utils/photoExpiry';
 import { shareSignature, shareText } from '../utils/maps';
+import { SHARE_TITLE } from '../utils/shareSite';
 import { getMapService, getPhotoTtlMs, getShareSignature } from '../utils/settings';
 import { estimateFreeBytes, formatBytes, isLowOnSpace } from '../utils/storageUsage';
 import { ShareIcon, DeleteIcon, DownloadIcon, CloseIcon, GalleryIcon, ChevronLeftIcon, ChevronRightIcon } from './icons';
@@ -350,6 +351,28 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ photos, onDelete, onDe
     }
   };
 
+  /** Shares every selected photo and video in one share window, as several files (where the system can share that many). */
+  const handleShareSelected = async () => {
+    const files: File[] = [];
+    for (const id of selectedIds) {
+      const photo = photos.find(p => p.id === id);
+      if (!photo) continue;
+      const file = await photoFile(photo);
+      if (!file) return alert(translate(photo.kind === 'video' ? 'share.errorRead.video' : 'share.errorRead.photo'));
+      files.push(file);
+    }
+    if (files.length === 0) return;
+    if (!navigator.canShare || !navigator.canShare({ files })) return alert(translate('share.unsupported'));
+    try {
+      // No text: each item's own message would name only one place and time, and the files speak for themselves.
+      await navigator.share({ files, title: SHARE_TITLE });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      console.error('Error sharing:', error);
+      alert(translate('share.error.photo'));
+    }
+  };
+
   /** Sets the ID of the photo to be deleted, triggering the confirmation dialog. */
   const requestDelete = (id: string) => {
     openDeleteConfirm(id);
@@ -456,6 +479,9 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ photos, onDelete, onDe
           <span role="status" className="me-auto text-sm text-gray-300">{tn('gallery.selected', selectedIds.length)}</span>
           <button type="button" onClick={() => setSelection(allSelected ? new Set() : new Set(listed.map(p => p.id)))} className="min-h-11 rounded-md bg-gray-700 px-3 text-sm hover:bg-gray-600">
             {allSelected ? t('gallery.clearSelection') : t('gallery.selectAll')}
+          </button>
+          <button type="button" disabled={selectedIds.length === 0} onClick={handleShareSelected} className="min-h-11 rounded-md bg-gray-700 px-3 text-sm hover:bg-gray-600 disabled:opacity-40 disabled:hover:bg-gray-700">
+            {t('gallery.shareSelected')}
           </button>
           <button type="button" disabled={selectedIds.length === 0} onClick={handleDownloadSelected} className="min-h-11 rounded-md bg-gray-700 px-3 text-sm hover:bg-gray-600 disabled:opacity-40 disabled:hover:bg-gray-700">
             {t('gallery.downloadSelected')}

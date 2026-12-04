@@ -167,6 +167,7 @@ export const ar: Messages = {
   'gallery.clearSelection': 'إلغاء التحديد',
   'gallery.selectAll': 'تحديد الكل',
   'gallery.downloadSelected': 'تنزيل المحدد',
+  'gallery.shareSelected': 'مشاركة المحدد',
   'gallery.deleteSelected': 'حذف المحدد',
   'gallery.empty': 'لا توجد صور بعد.',
   'gallery.emptyHint': 'ارجع إلى الكاميرا والتقط بعض الصور!',

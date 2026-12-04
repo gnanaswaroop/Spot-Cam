@@ -165,6 +165,7 @@ export const ja: Messages = {
   'gallery.clearSelection': '選択を解除',
   'gallery.selectAll': 'すべて選択',
   'gallery.downloadSelected': '選択したものをダウンロード',
+  'gallery.shareSelected': '選択したものを共有',
   'gallery.deleteSelected': '選択したものを削除',
   'gallery.empty': 'まだ写真がありません。',
   'gallery.emptyHint': 'カメラに戻って撮影してみましょう。',

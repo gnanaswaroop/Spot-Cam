@@ -179,6 +179,7 @@ export const en = {
   'gallery.clearSelection': 'Clear selection',
   'gallery.selectAll': 'Select all',
   'gallery.downloadSelected': 'Download selected',
+  'gallery.shareSelected': 'Share selected',
   'gallery.deleteSelected': 'Delete selected',
   'gallery.empty': 'No photos yet.',
   'gallery.emptyHint': 'Go back to the camera to take some!',

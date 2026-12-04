@@ -165,6 +165,7 @@ export const zh: Messages = {
   'gallery.clearSelection': '取消选择',
   'gallery.selectAll': '全选',
   'gallery.downloadSelected': '下载所选项',
+  'gallery.shareSelected': '分享所选',
   'gallery.deleteSelected': '删除所选项',
   'gallery.empty': '还没有照片。',
   'gallery.emptyHint': '回到相机，拍几张吧！',
