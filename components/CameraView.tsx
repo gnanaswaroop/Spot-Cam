@@ -7,6 +7,8 @@ import { CapturedPhoto, CapturedVideo, GeolocationData } from '../types';
 import { useGeolocation, AddressStatus } from '../hooks/useGeolocation';
 import { usePermissionState } from '../hooks/usePermissionState';
 import { usePinchZoom } from '../hooks/usePinchZoom';
+import { useCameraGestures } from '../hooks/useCameraGestures';
+import { modeAfterSwipe } from '../utils/cameraGestures';
 import { PermissionNotice } from './PermissionNotice';
 import { GalleryIcon, SettingsIcon, SwitchCameraIcon } from './icons';
 import { FONT_FAMILY_OVERLAY } from '../utils/constants';
@@ -458,6 +460,19 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
   // Two fingers on the picture change the camera's own zoom, the same as the slider (only where the camera can zoom).
   const pinch = usePinchZoom(zoomCapabilities, currentZoom, applyZoom);
 
+  // A double tap on the picture takes the photo (or starts or stops a video, in Video mode), in portrait and landscape alike.
+  // A sideways swipe changes the mode: right to left for Video, left to right for Photo.
+  const gestures = useCameraGestures(
+    () => {
+      if (mode !== 'video') handleCapture();
+      else if (recording) stopVideo();
+      else void startVideo();
+    },
+    swipe => {
+      if (videoEnabled && !recording) setMode(modeAfterSwipe(swipe));
+    },
+  );
+
 
   return (
     <main className="relative w-full h-full flex flex-col items-center justify-center bg-black">
@@ -493,7 +508,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
           onRetry={handleRetryPermissions}
         />
       ) : (
-        <video ref={videoRef} autoPlay playsInline muted onLoadedMetadata={e => setVideoReady(e.currentTarget.videoWidth > 0)} onResize={e => setVideoReady(e.currentTarget.videoWidth > 0)} aria-label={t('camera.live')} className="w-full h-full object-cover touch-none" onPointerDown={pinch.onPointerDown} onPointerMove={pinch.onPointerMove} onPointerUp={pinch.onPointerUp} onPointerCancel={pinch.onPointerCancel}></video>
+        <video ref={videoRef} autoPlay playsInline muted onLoadedMetadata={e => setVideoReady(e.currentTarget.videoWidth > 0)} onResize={e => setVideoReady(e.currentTarget.videoWidth > 0)} aria-label={t('camera.live')} className="w-full h-full object-cover touch-none" onPointerDown={e => { pinch.onPointerDown(e); gestures.onPointerDown(e); }} onPointerMove={pinch.onPointerMove} onPointerUp={e => { pinch.onPointerUp(e); gestures.onPointerUp(e); }} onPointerCancel={e => { pinch.onPointerCancel(e); gestures.onPointerCancel(e); }}></video>
       )}
 
       {/* Live data overlay */}
