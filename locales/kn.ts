@@ -165,6 +165,7 @@ export const kn: Messages = {
   'gallery.clearSelection': 'ಆಯ್ಕೆಯನ್ನು ತೆಗೆಯಿರಿ',
   'gallery.selectAll': 'ಎಲ್ಲವನ್ನೂ ಆರಿಸಿ',
   'gallery.downloadSelected': 'ಆರಿಸಿದವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+  'gallery.shareSelected': 'ಆಯ್ಕೆಮಾಡಿದ್ದನ್ನು ಶೇರ್ ಮಾಡಿ',
   'gallery.deleteSelected': 'ಆರಿಸಿದವನ್ನು ಅಳಿಸಿ',
   'gallery.empty': 'ಇನ್ನೂ ಫೋಟೋಗಳಿಲ್ಲ.',
   'gallery.emptyHint': 'ಕ್ಯಾಮೆರಾಕ್ಕೆ ಹಿಂತಿರುಗಿ ಕೆಲವು ಫೋಟೋ ತೆಗೆಯಿರಿ!',

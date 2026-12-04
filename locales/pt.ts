@@ -165,6 +165,7 @@ export const pt: Messages = {
   'gallery.clearSelection': 'Limpar seleção',
   'gallery.selectAll': 'Selecionar tudo',
   'gallery.downloadSelected': 'Baixar selecionadas',
+  'gallery.shareSelected': 'Compartilhar selecionados',
   'gallery.deleteSelected': 'Excluir selecionadas',
   'gallery.empty': 'Ainda não há fotos.',
   'gallery.emptyHint': 'Volte para a câmera e tire algumas!',

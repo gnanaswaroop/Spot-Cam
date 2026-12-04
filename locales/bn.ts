@@ -165,6 +165,7 @@ export const bn: Messages = {
   'gallery.clearSelection': 'বাছাই বাতিল করুন',
   'gallery.selectAll': 'সব বাছুন',
   'gallery.downloadSelected': 'বাছাইগুলো ডাউনলোড করুন',
+  'gallery.shareSelected': 'নির্বাচিত শেয়ার করুন',
   'gallery.deleteSelected': 'বাছাইগুলো মুছুন',
   'gallery.empty': 'এখনও কোনো ছবি নেই।',
   'gallery.emptyHint': 'ক্যামেরায় ফিরে গিয়ে কয়েকটি ছবি তুলুন!',

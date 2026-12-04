@@ -165,6 +165,7 @@ export const fr: Messages = {
   'gallery.clearSelection': 'Désélectionner',
   'gallery.selectAll': 'Tout sélectionner',
   'gallery.downloadSelected': 'Télécharger la sélection',
+  'gallery.shareSelected': 'Partager la sélection',
   'gallery.deleteSelected': 'Supprimer la sélection',
   'gallery.empty': 'Aucune photo pour le moment.',
   'gallery.emptyHint': 'Retournez à l’appareil photo pour en prendre !',

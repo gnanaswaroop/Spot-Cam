@@ -165,6 +165,7 @@ export const id: Messages = {
   'gallery.clearSelection': 'Batalkan pilihan',
   'gallery.selectAll': 'Pilih semua',
   'gallery.downloadSelected': 'Unduh yang dipilih',
+  'gallery.shareSelected': 'Bagikan yang dipilih',
   'gallery.deleteSelected': 'Hapus yang dipilih',
   'gallery.empty': 'Belum ada foto.',
   'gallery.emptyHint': 'Kembali ke kamera untuk mengambil foto!',

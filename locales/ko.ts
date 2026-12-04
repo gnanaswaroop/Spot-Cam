@@ -165,6 +165,7 @@ export const ko: Messages = {
   'gallery.clearSelection': '선택 해제',
   'gallery.selectAll': '전체 선택',
   'gallery.downloadSelected': '선택한 항목 다운로드',
+  'gallery.shareSelected': '선택 항목 공유',
   'gallery.deleteSelected': '선택한 항목 삭제',
   'gallery.empty': '아직 사진이 없어요.',
   'gallery.emptyHint': '카메라로 돌아가서 사진을 찍어 보세요!',

@@ -165,6 +165,7 @@ export const tr: Messages = {
   'gallery.clearSelection': 'Seçimi kaldır',
   'gallery.selectAll': 'Tümünü seç',
   'gallery.downloadSelected': 'Seçilenleri indir',
+  'gallery.shareSelected': 'Seçilenleri paylaş',
   'gallery.deleteSelected': 'Seçilenleri sil',
   'gallery.empty': 'Henüz fotoğraf yok.',
   'gallery.emptyHint': 'Kameraya dönüp birkaç fotoğraf çekin!',

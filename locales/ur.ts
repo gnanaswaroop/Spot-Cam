@@ -165,6 +165,7 @@ export const ur: Messages = {
   'gallery.clearSelection': 'انتخاب ختم کریں',
   'gallery.selectAll': 'سب منتخب کریں',
   'gallery.downloadSelected': 'منتخب ڈاؤن لوڈ کریں',
+  'gallery.shareSelected': 'منتخب کو شیئر کریں',
   'gallery.deleteSelected': 'منتخب حذف کریں',
   'gallery.empty': 'ابھی کوئی تصویر نہیں ہے۔',
   'gallery.emptyHint': 'کیمرے پر واپس جا کر کچھ تصویریں کھینچیں!',

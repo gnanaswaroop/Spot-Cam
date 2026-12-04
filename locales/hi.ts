@@ -165,6 +165,7 @@ export const hi: Messages = {
   'gallery.clearSelection': 'चयन हटाएँ',
   'gallery.selectAll': 'सभी चुनें',
   'gallery.downloadSelected': 'चुने हुए डाउनलोड करें',
+  'gallery.shareSelected': 'चुने हुए शेयर करें',
   'gallery.deleteSelected': 'चुने हुए हटाएँ',
   'gallery.empty': 'अभी कोई फ़ोटो नहीं है।',
   'gallery.emptyHint': 'कैमरे पर लौटकर कुछ फ़ोटो खींचें!',

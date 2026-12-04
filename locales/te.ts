@@ -165,6 +165,7 @@ export const te: Messages = {
   'gallery.clearSelection': 'ఎంపికను తీసివేయండి',
   'gallery.selectAll': 'అన్నీ ఎంచుకోండి',
   'gallery.downloadSelected': 'ఎంచుకున్నవి డౌన్‌లోడ్ చేయండి',
+  'gallery.shareSelected': 'ఎంచుకున్నవి షేర్ చేయి',
   'gallery.deleteSelected': 'ఎంచుకున్నవి తొలగించండి',
   'gallery.empty': 'ఇంకా ఫోటోలు లేవు.',
   'gallery.emptyHint': 'కెమెరాకు తిరిగి వెళ్లి కొన్ని ఫోటోలు తీయండి!',

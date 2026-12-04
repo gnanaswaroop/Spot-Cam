@@ -165,6 +165,7 @@ export const ta: Messages = {
   'gallery.clearSelection': 'தேர்வை நீக்கு',
   'gallery.selectAll': 'அனைத்தையும் தேர்ந்தெடு',
   'gallery.downloadSelected': 'தேர்ந்தெடுத்தவற்றைப் பதிவிறக்கு',
+  'gallery.shareSelected': 'தேர்ந்தவற்றைப் பகிர்',
   'gallery.deleteSelected': 'தேர்ந்தெடுத்தவற்றை நீக்கு',
   'gallery.empty': 'இன்னும் புகைப்படங்கள் இல்லை.',
   'gallery.emptyHint': 'கேமராவுக்குத் திரும்பிச் சில புகைப்படங்கள் எடுங்கள்!',

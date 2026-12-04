@@ -165,6 +165,7 @@ export const mr: Messages = {
   'gallery.clearSelection': 'निवड रद्द करा',
   'gallery.selectAll': 'सर्व निवडा',
   'gallery.downloadSelected': 'निवडलेले डाउनलोड करा',
+  'gallery.shareSelected': 'निवडलेले शेअर करा',
   'gallery.deleteSelected': 'निवडलेले हटवा',
   'gallery.empty': 'अजून एकही फोटो नाही.',
   'gallery.emptyHint': 'कॅमेऱ्याकडे परत जा आणि काही फोटो काढा!',

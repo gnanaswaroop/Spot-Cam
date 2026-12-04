@@ -167,6 +167,7 @@ export const ru: Messages = {
   'gallery.clearSelection': 'Снять выбор',
   'gallery.selectAll': 'Выбрать все',
   'gallery.downloadSelected': 'Скачать выбранное',
+  'gallery.shareSelected': 'Поделиться выбранным',
   'gallery.deleteSelected': 'Удалить выбранное',
   'gallery.empty': 'Фото пока нет.',
   'gallery.emptyHint': 'Вернитесь к камере и сделайте несколько снимков!',
