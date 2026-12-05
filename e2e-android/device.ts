@@ -23,10 +23,16 @@ async function waitForDevtools(url: string, ms: number): Promise<void> {
  * Opens the app in Chrome on the Android device and connects to Chrome's DevTools (forwarded to port 9222 over ADB).
  * The app is reached at http://localhost:4173 on the device, which the workflow forwards with `adb reverse`.
  */
+/** The DevTools socket Chrome opens on the device, named by us; Chrome reads the flags below from a file at start-up. */
+const SOCKET = 'spotcam_devtools';
+
 export async function connectChromeOnDevice(): Promise<{ browser: Browser; context: BrowserContext; page: Page }> {
+  // The same switches Playwright gives its own Chrome: no first-run screens, and a DevTools socket with a name we choose.
+  adb('shell', 'am', 'force-stop', 'com.android.chrome');
+  adb('shell', `echo '_ --disable-fre --no-default-browser-check --remote-debugging-socket-name=${SOCKET}' > /data/local/tmp/chrome-command-line`);
   skipChromeFirstRun();
   adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:4173/cam/', 'com.android.chrome');
-  adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
+  adb('forward', 'tcp:9222', `localabstract:${SOCKET}`);
   await waitForDevtools('http://localhost:9222', 90_000);
   const browser = await chromium.connectOverCDP('http://localhost:9222');
   const context = browser.contexts()[0];
