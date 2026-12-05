@@ -1,0 +1,71 @@
+name: Android emulator tests
+
+# Runs the camera and gallery checks on a real Android emulator (Chrome on Android), not on a desktop browser that imitates a phone.
+# It is separate from CI and is not required for merging: it runs by hand, and once a night, so a slow emulator never holds up a pull request.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android emulator (Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # Emulators need hardware acceleration (KVM), which GitHub's Linux runners have once it is allowed for the user.
+      - name: Allow KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # The app, built and served on port 4173 (the emulator reaches it through `adb reverse`).
+      - run: npm run build
+      - name: Serve the built site
+        run: nohup node e2e/pages-server.mjs > server.log 2>&1 &
+
+      # Cache the emulator's disk image, so later runs start from it.
+      - name: Cache the emulator image
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: android-emulator-api34-${{ runner.os }}
+
+      - name: Run the tests on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot-save -no-boot-anim -gpu swiftshader_indirect -memory 4096
+          script: |
+            adb reverse tcp:4173 tcp:4173
+            adb shell am start -a android.intent.action.VIEW -d "http://localhost:4173/cam/" com.android.chrome
+            sleep 10
+            npm run test:android
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-report
+          path: |
+            test-results
+            playwright-report
+          if-no-files-found: ignore
