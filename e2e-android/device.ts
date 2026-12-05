@@ -4,7 +4,19 @@ import { skipChromeFirstRun } from './first-run';
 
 const adb = (...args: string[]) => execFileSync('adb', args, { encoding: 'utf8' });
 
-/** Waits until Chrome's DevTools answers on the forwarded port (it only does once Chrome is past its first-run screens). */
+/** Runs a command on the device and returns its output, or a note if it fails. */
+function onDevice(command: string): string {
+  try {
+    return adb('shell', command).trim();
+  } catch (error) {
+    return `(failed: ${(error as Error).message.split('\n')[0]})`;
+  }
+}
+
+/** The DevTools socket Chrome opens on the device, named by us. Chrome reads its flags from a file when it starts. */
+const SOCKET = 'spotcam_devtools';
+
+/** Waits until Chrome's DevTools answers on the forwarded port. If it does not, says what the device shows. */
 async function waitForDevtools(url: string, ms: number): Promise<void> {
   const until = Date.now() + ms;
   for (;;) {
@@ -14,7 +26,17 @@ async function waitForDevtools(url: string, ms: number): Promise<void> {
     } catch {
       // not up yet
     }
-    if (Date.now() > until) throw new Error(`Chrome's DevTools did not answer at ${url} within ${ms} ms`);
+    if (Date.now() > until) {
+      throw new Error(
+        [
+          `Chrome's DevTools did not answer at ${url} within ${ms} ms`,
+          `chrome pid: ${onDevice('pidof com.android.chrome')}`,
+          `sockets: ${onDevice(`cat /proc/net/unix | grep -i ${SOCKET} || echo none`)}`,
+          `flags file: ${onDevice('cat /data/local/tmp/chrome-command-line')}`,
+          `forwards: ${adb('forward', '--list').trim()}`,
+        ].join('\n'),
+      );
+    }
     await new Promise(done => setTimeout(done, 1000));
   }
 }
@@ -23,12 +45,9 @@ async function waitForDevtools(url: string, ms: number): Promise<void> {
  * Opens the app in Chrome on the Android device and connects to Chrome's DevTools (forwarded to port 9222 over ADB).
  * The app is reached at http://localhost:4173 on the device, which the workflow forwards with `adb reverse`.
  */
-/** The DevTools socket Chrome opens on the device, named by us; Chrome reads the flags below from a file at start-up. */
-const SOCKET = 'spotcam_devtools';
-
 export async function connectChromeOnDevice(): Promise<{ browser: Browser; context: BrowserContext; page: Page }> {
-  // The same switches Playwright gives its own Chrome: no first-run screens, and a DevTools socket with a name we choose.
   adb('shell', 'am', 'force-stop', 'com.android.chrome');
+  // The same switches Playwright gives its own Chrome: no first-run screens, and a DevTools socket with a name we choose.
   adb('shell', `echo '_ --disable-fre --no-default-browser-check --remote-debugging-socket-name=${SOCKET}' > /data/local/tmp/chrome-command-line`);
   skipChromeFirstRun();
   adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:4173/cam/', 'com.android.chrome');
