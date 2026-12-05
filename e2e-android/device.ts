@@ -1,4 +1,5 @@
 import { _android as android, type AndroidDevice, type BrowserContext, type Page } from '@playwright/test';
+import { skipChromeFirstRun } from './first-run';
 
 /**
  * Opens Chrome on the first Android device (the emulator) through Playwright's Android support: Playwright installs its driver
@@ -8,6 +9,7 @@ import { _android as android, type AndroidDevice, type BrowserContext, type Page
 export async function openChromeOnDevice(): Promise<{ device: AndroidDevice; context: BrowserContext; page: Page }> {
   const [device] = await android.devices();
   if (!device) throw new Error('No Android device found: is the emulator running and visible to adb?');
+  skipChromeFirstRun();
   await device.shell('am force-stop com.android.chrome');
   const context = await device.launchBrowser();
   const page = context.pages()[0] ?? (await context.newPage());
