@@ -13,8 +13,14 @@ export function skipChromeFirstRun(): void {
   adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'about:blank', 'com.android.chrome');
   for (let round = 0; round < 8; round++) {
     execFileSync('sleep', ['3']);
-    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
-    const dump = adb('shell', 'cat', '/sdcard/ui.xml');
+    // The screen is sometimes busy (animating) when read: then try again on the next round.
+    let dump = '';
+    try {
+      adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+      dump = adb('shell', 'cat', '/sdcard/ui.xml');
+    } catch {
+      continue;
+    }
     const hit = SKIP_LABELS.map(label => ({ label, m: dump.match(new RegExp(`text="${label.replace(/[&]/g, '&amp;')}"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"`)) }))
       .find(h => h.m);
     if (!hit?.m) break;
