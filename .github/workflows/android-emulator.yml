@@ -2,7 +2,10 @@ name: Android emulator tests
 
 # Runs the camera and gallery checks on a real Android emulator (Chrome on Android), not on a desktop browser that imitates a phone.
 # It is separate from CI and is not required for merging: it runs by hand only until the Chrome connection works.
+# TEMPORARY: run on pushes to this branch while it is fixed. Remove before merging.
 on:
+  push:
+    branches: [android-e2e]
   workflow_dispatch:
 
 permissions:
@@ -55,7 +58,7 @@ jobs:
           script: |
             adb reverse tcp:4173 tcp:4173
             adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png screen.png || true
-            npm run test:android
+            DEBUG=pw:android*,pw:browser* npm run test:android
 
       - name: Keep the report
         if: failure()
