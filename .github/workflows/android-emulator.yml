@@ -60,6 +60,14 @@ jobs:
             adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png screen.png || true
             DEBUG=pw:android*,pw:browser* npm run test:android
 
+      - name: Device logs and screen after the run
+        if: always()
+        run: |
+          adb shell pidof com.android.chrome || true
+          adb shell screencap -p /sdcard/after.png && adb pull /sdcard/after.png after.png || true
+          adb logcat -d -v brief > logcat.txt || true
+          grep -iE "chrom|devtools|FATAL|crash|tombstone|AndroidRuntime" logcat.txt | tail -150 > chrome-log.txt || true
+
       - name: Keep the report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -69,4 +77,6 @@ jobs:
             test-results
             playwright-report
             screen.png
+            after.png
+            chrome-log.txt
           if-no-files-found: ignore
