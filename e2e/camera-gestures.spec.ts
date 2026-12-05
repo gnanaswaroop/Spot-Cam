@@ -7,6 +7,13 @@ import { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { SITE, setUpGrantedCamera, skipIfNoCameraFrames } from './helpers';
 
+/** Without video recording there are no Photo and Video modes to swipe between, so these tests skip. */
+async function skipIfNoVideo(page: Page) {
+  await page.goto('about:blank');
+  const ok = await page.evaluate(() => typeof MediaRecorder === 'function' && typeof HTMLCanvasElement.prototype.captureStream === 'function');
+  test.skip(!ok, 'This browser build cannot record video, so it has no Photo and Video modes');
+}
+
 async function openCamera(page: Page, context: Parameters<typeof setUpGrantedCamera>[1]) {
   await skipIfNoCameraFrames(page); // some engines cannot produce the fake camera picture
   await setUpGrantedCamera(page, context);
@@ -55,6 +62,7 @@ for (const [name, size] of [
 
 test.describe('the picture gestures', () => {
   test('swiping right to left moves from Photo to Video, and left to right moves back', async ({ page, context }) => {
+    await skipIfNoVideo(page);
     await openCamera(page, context);
     await expect(photoButton(page)).toHaveAttribute('aria-pressed', 'true');
     await swipe(page, -180);
@@ -64,6 +72,7 @@ test.describe('the picture gestures', () => {
   });
 
   test('a short or slow drag does not change the mode', async ({ page, context }) => {
+    await skipIfNoVideo(page);
     await openCamera(page, context);
     await swipe(page, -20);
     await expect(photoButton(page)).toHaveAttribute('aria-pressed', 'true');
