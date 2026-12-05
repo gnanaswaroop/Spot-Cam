@@ -33,6 +33,7 @@ import {
 import { PHOTO_TTL_OPTIONS, expiredCount } from '../utils/photoExpiry';
 import { MAP_SERVICES, shareSignature, type MapService } from '../utils/maps';
 import { SHARE_SITE_MESSAGE, shareWebsite } from '../utils/shareSite';
+import { APP_VERSION, BUILT_AT, formatUpdated } from '../utils/version';
 import { AppHeader } from './AppHeader';
 import { LANGUAGES, activateLanguage, isLanguage, useT } from '../utils/i18n';
 
@@ -467,6 +468,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
           >
             {t('landing.shareSite')}
           </button>
+        </Section>
+
+        <Section id="about-heading" title={t('settings.about.heading')}>
+          <p className="text-sm text-gray-300">{t('settings.about.version', { version: APP_VERSION })}</p>
+          <p className="text-sm text-gray-300">
+            <time dateTime={BUILT_AT}>{t('settings.about.updated', { when: formatUpdated(BUILT_AT, lang) })}</time>
+          </p>
         </Section>
       </main>
     </div>

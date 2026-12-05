@@ -92,6 +92,11 @@ export default defineConfig({
   // Served from the root of the custom domain (https://spotcam.in/).
   // For a plain GitHub project site (https://<user>.github.io/Spot-Cam/) build with BASE_PATH=/Spot-Cam/.
   base: process.env.BASE_PATH ?? '/',
+  // The version (package.json) and the moment of this build, shown on the Settings page.
+  define: {
+    __APP_VERSION__: JSON.stringify(JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version),
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   server: {
     port: 3000,
     host: '0.0.0.0',

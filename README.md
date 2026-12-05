@@ -96,6 +96,10 @@ One-time setup: repo **Settings > Pages > Source: GitHub Actions**. GitHub Pages
 
 The site is served from the root of its domain, so the build uses `base: '/'`. To build for a plain project site (`https://<user>.github.io/Spot-Cam/`), set `BASE_PATH=/Spot-Cam/`.
 
+## Versions
+
+SpotCam shows its version on the Settings page, with when it was last built (UTC, shown in your time zone). Every feature pull request runs `npm run bump -- minor` (or `npm run bump -- major` for a major feature), so the version goes up with each feature. `npm run bump -- patch` is for fixes.
+
 ## Project layout
 
 ```
