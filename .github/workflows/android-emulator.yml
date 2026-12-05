@@ -59,11 +59,6 @@ jobs:
           emulator-options: -no-window -no-snapshot-save -no-boot-anim -gpu swiftshader_indirect -memory 4096
           script: |
             adb reverse tcp:4173 tcp:4173
-            adb shell am start -a android.intent.action.VIEW -d "http://localhost:4173/cam/" com.android.chrome
-            sleep 20
-            # Diagnostics: is Chrome running, does it expose its DevTools socket, and what is on the screen?
-            adb shell pidof com.android.chrome || true
-            adb shell "cat /proc/net/unix | grep -i devtools" || true
             adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png screen.png || true
             npm run test:android
 

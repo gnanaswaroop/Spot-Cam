@@ -1,17 +1,35 @@
-import { _android as android, type AndroidDevice, type BrowserContext, type Page } from '@playwright/test';
+import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { skipChromeFirstRun } from './first-run';
 
+const adb = (...args: string[]) => execFileSync('adb', args, { encoding: 'utf8' });
+
+/** Waits until Chrome's DevTools answers on the forwarded port (it only does once Chrome is past its first-run screens). */
+async function waitForDevtools(url: string, ms: number): Promise<void> {
+  const until = Date.now() + ms;
+  for (;;) {
+    try {
+      const res = await fetch(`${url}/json/version`);
+      if (res.ok) return;
+    } catch {
+      // not up yet
+    }
+    if (Date.now() > until) throw new Error(`Chrome's DevTools did not answer at ${url} within ${ms} ms`);
+    await new Promise(done => setTimeout(done, 1000));
+  }
+}
+
 /**
- * Opens Chrome on the first Android device (the emulator) through Playwright's Android support: Playwright installs its driver
- * on the device, starts Chrome with its DevTools enabled, and gives back a browser context to drive.
+ * Opens the app in Chrome on the Android device and connects to Chrome's DevTools (forwarded to port 9222 over ADB).
  * The app is reached at http://localhost:4173 on the device, which the workflow forwards with `adb reverse`.
  */
-export async function openChromeOnDevice(): Promise<{ device: AndroidDevice; context: BrowserContext; page: Page }> {
-  const [device] = await android.devices();
-  if (!device) throw new Error('No Android device found: is the emulator running and visible to adb?');
+export async function connectChromeOnDevice(): Promise<{ browser: Browser; context: BrowserContext; page: Page }> {
   skipChromeFirstRun();
-  await device.shell('am force-stop com.android.chrome');
-  const context = await device.launchBrowser();
+  adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:4173/cam/', 'com.android.chrome');
+  adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
+  await waitForDevtools('http://localhost:9222', 90_000);
+  const browser = await chromium.connectOverCDP('http://localhost:9222');
+  const context = browser.contexts()[0];
   const page = context.pages()[0] ?? (await context.newPage());
-  return { device, context, page };
+  return { browser, context, page };
 }
