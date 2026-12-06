@@ -3,11 +3,16 @@
  */
 import { FONT_FAMILY_OVERLAY } from './constants';
 
+/** Where the stamp goes: across the top or the bottom of the picture. */
+export type StampPosition = 'top' | 'bottom';
+
 /** What the stamp says. An empty address means only the coordinates are stamped. */
 export interface StampText {
   dateTime: string;
   coordinates: string;
   address: string;
+  /** Where the band goes. Missing means the top. */
+  position?: StampPosition;
 }
 
 /** Breaks `text` into lines no wider than `maxWidth` (as `measure` reports), splitting only between words. */
@@ -28,10 +33,10 @@ export function wrapWords(text: string, maxWidth: number, measure: (text: string
 }
 
 /**
- * Draws the stamp: bold sans text on a translucent dark band across the top, so it stays readable on any picture.
+ * Draws the stamp: bold sans text on a translucent dark band across the top (or the bottom), so it stays readable on any picture.
  * Sizes follow the width of the picture.
  */
-export function drawStamp(context: CanvasRenderingContext2D, width: number, text: StampText): void {
+export function drawStamp(context: CanvasRenderingContext2D, width: number, height: number, text: StampText): void {
   const pad = Math.round(width / 50);
   const headSize = Math.round(width / 32);
   const addrSize = Math.round(width / 38);
@@ -43,8 +48,9 @@ export function drawStamp(context: CanvasRenderingContext2D, width: number, text
   const addrLines = wrapWords(text.address, width * 0.92, t => context.measureText(t).width);
 
   const bandHeight = pad * 2 + headLine * 2 + addrLines.length * addrLine;
+  const top = text.position === 'bottom' ? Math.max(0, height - bandHeight) : 0;
   context.fillStyle = 'rgba(0, 0, 0, 0.55)';
-  context.fillRect(0, 0, width, bandHeight);
+  context.fillRect(0, top, width, bandHeight);
 
   context.fillStyle = 'white';
   context.textAlign = 'center';
@@ -52,7 +58,7 @@ export function drawStamp(context: CanvasRenderingContext2D, width: number, text
   context.shadowColor = 'rgba(0, 0, 0, 0.9)';
   context.shadowBlur = 4;
 
-  let y = pad + headSize;
+  let y = top + pad + headSize;
   context.font = `700 ${headSize}px ${FONT_FAMILY_OVERLAY}`;
   context.fillText(text.dateTime, width / 2, y);
   y += headLine;

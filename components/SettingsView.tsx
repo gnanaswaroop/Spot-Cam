@@ -18,6 +18,9 @@ import {
   getPhotoTtlMs,
   getRecordSound,
   getShareSignature,
+  getStampPosition,
+  setStampPosition,
+  type StampPosition,
   getVideoEnabled,
   getVideoMaxMinutes,
   isCacheRadiusCustomised,
@@ -150,6 +153,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
     setMapService(service);
     setMapServiceState(service);
     setStatus(t('settings.maps.saved', { name: MAP_SERVICES.find(s => s.id === service)!.label }));
+  };
+
+  // Where the stamp text goes on the picture (top or bottom); saved as soon as it is chosen.
+  const [stampAt, setStampAt] = useState<StampPosition>(getStampPosition);
+  const chooseStampAt = (position: StampPosition) => {
+    setStampPosition(position);
+    setStampAt(position);
   };
 
   // The line about SpotCam (what it is and the link) at the end of a shared photo's message; saved as soon as it is switched.
@@ -332,6 +342,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
                   {service.label}
                   {service.id === 'google' && <span className="text-gray-400"> {t('common.default')}</span>}
                 </span>
+              </label>
+            ))}
+          </fieldset>
+        </Section>
+
+        <Section id="stamp-heading" title={t('settings.stamp.heading')}>
+          <fieldset className="space-y-2">
+            <legend className="sr-only">{t('settings.stamp.heading')}</legend>
+            {(['top', 'bottom'] as const).map(position => (
+              <label key={position} className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="radio"
+                  name="stamp-position"
+                  checked={stampAt === position}
+                  onChange={() => chooseStampAt(position)}
+                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                <span>{t(position === 'top' ? 'settings.stamp.top' : 'settings.stamp.bottom')}</span>
               </label>
             ))}
           </fieldset>
