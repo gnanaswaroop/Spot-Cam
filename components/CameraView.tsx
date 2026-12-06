@@ -15,7 +15,7 @@ import { FONT_FAMILY_OVERLAY } from '../utils/constants';
 import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
 import { canRecordVideo, formatDuration } from '../utils/video';
-import { getRecordSound, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
+import { getRecordSound, getStampPosition, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
 import { makeThumbnail } from '../utils/thumbnail';
 import { useCameraRecovery } from '../hooks/useCameraRecovery';
 import { continuousModes, openingZoom, pickWideLens, videoRequests, worthAskingAgain } from '../utils/cameraSettings';
@@ -307,6 +307,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
   const stampText = (when: string): StampText => {
     const where = latestRef.current.location;
     return {
+      position: getStampPosition(),
       dateTime: when,
       coordinates: where ? `Lat: ${where.latitude.toFixed(5)}, Lon: ${where.longitude.toFixed(5)}` : 'Location not available', // the stamp itself stays in English
       address: where?.address || '',
@@ -396,7 +397,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
         context.drawImage(video, 0, 0, videoWidth, videoHeight);
         
         // Draw the stamp over the photo (a real address is the only address ever stamped; without one it carries the coordinates alone).
-        drawStamp(context, videoWidth, stampText(dateTime));
+        drawStamp(context, videoWidth, videoHeight, stampText(dateTime));
 
         // Generate the final image as a data URL
         const dataUrl = canvas.toDataURL('image/jpeg', 0.9);

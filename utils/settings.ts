@@ -14,7 +14,12 @@ export const DEFAULT_CACHE_RADIUS_M = 50;
 export const CACHE_RADIUS_MIN_M = 10;
 export const CACHE_RADIUS_MAX_M = 500;
 
+/** Where the stamp text goes on the picture: across the top (the default) or the bottom. */
+export type StampPosition = 'top' | 'bottom';
+
 interface StoredSettings {
+  /** Where the stamp text goes. Missing means the top. */
+  stampPosition?: StampPosition;
   cacheRadiusM?: number;
   mapService?: MapService;
   /** How long photos stay in the gallery (ms). Missing means until they are deleted by hand. */
@@ -133,6 +138,19 @@ export function setShareSignature(on: boolean) {
   const settings = readStored();
   if (on) delete settings.shareSignature;
   else settings.shareSignature = false;
+  writeStored(settings);
+}
+
+/** Where the stamp text goes on the picture. The top unless the person chose the bottom. */
+export function getStampPosition(): StampPosition {
+  return readStored().stampPosition === 'bottom' ? 'bottom' : 'top';
+}
+
+/** Saves the position. The top is the default, so it removes the stored value. */
+export function setStampPosition(position: StampPosition) {
+  const settings = readStored();
+  if (position === 'top') delete settings.stampPosition;
+  else settings.stampPosition = position;
   writeStored(settings);
 }
 

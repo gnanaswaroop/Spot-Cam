@@ -50,7 +50,7 @@ export function startRecording({ video, audioTracks, stamp, maxMs }: Options): R
 
   const drawFrame = () => {
     context.drawImage(video, 0, 0, width, height);
-    drawStamp(context, width, stamp());
+    drawStamp(context, width, height, stamp());
   };
   drawFrame();
   const thumbUrl = makeThumbnail(canvas, width, height);
