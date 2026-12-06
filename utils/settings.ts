@@ -26,6 +26,10 @@ interface StoredSettings {
   capturePortrait?: CapturePortrait;
   /** Where the capture bar sits in landscape. Missing means the right. */
   captureLandscape?: CaptureLandscape;
+  /** false when the date and time are not written on the picture. Missing means they are. */
+  stampTime?: boolean;
+  /** false when the place (coordinates and address) is not written on the picture. Missing means it is. */
+  stampPlace?: boolean;
   /** Where the stamp text goes. Missing means the top. */
   stampPosition?: StampPosition;
   cacheRadiusM?: number;
@@ -183,6 +187,30 @@ export function setCaptureLandscape(position: CaptureLandscape) {
   const settings = readStored();
   if (position === 'right') delete settings.captureLandscape;
   else settings.captureLandscape = position;
+  writeStored(settings);
+}
+
+/** Whether the date and time are written on pictures and videos. On by default. */
+export function getStampTime(): boolean {
+  return readStored().stampTime !== false;
+}
+
+export function setStampTime(on: boolean) {
+  const settings = readStored();
+  if (on) delete settings.stampTime;
+  else settings.stampTime = false;
+  writeStored(settings);
+}
+
+/** Whether the place is written on pictures and videos. On by default. The share message always has both. */
+export function getStampPlace(): boolean {
+  return readStored().stampPlace !== false;
+}
+
+export function setStampPlace(on: boolean) {
+  const settings = readStored();
+  if (on) delete settings.stampPlace;
+  else settings.stampPlace = false;
   writeStored(settings);
 }
 

@@ -27,6 +27,10 @@ import {
   setCaptureLandscape,
   type CapturePortrait,
   type CaptureLandscape,
+  getStampTime,
+  setStampTime,
+  getStampPlace,
+  setStampPlace,
   getVideoEnabled,
   getVideoMaxMinutes,
   isCacheRadiusCustomised,
@@ -175,6 +179,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
 
   // Where the stamp text goes on the picture (top or bottom); saved as soon as it is chosen.
   const [stampAt, setStampAt] = useState<StampPosition>(getStampPosition);
+  // What is written on the picture: the date and time, and the place. Both go in the share message whatever is chosen here.
+  const [stampTimeOn, setStampTimeOn] = useState(getStampTime);
+  const [stampPlaceOn, setStampPlaceOn] = useState(getStampPlace);
+  const chooseStampTime = (on: boolean) => {
+    setStampTime(on);
+    setStampTimeOn(on);
+  };
+  const chooseStampPlace = (on: boolean) => {
+    setStampPlace(on);
+    setStampPlaceOn(on);
+  };
   const chooseStampAt = (position: StampPosition) => {
     setStampPosition(position);
     setStampAt(position);
@@ -412,6 +427,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
               </label>
             ))}
           </fieldset>
+          <div className="space-y-2 pt-2">
+            <label className="flex min-h-11 items-center gap-3 text-base">
+              <input
+                type="checkbox"
+                checked={stampTimeOn}
+                onChange={e => chooseStampTime(e.target.checked)}
+                className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <span>{t('settings.stamp.time')}</span>
+            </label>
+            <label className="flex min-h-11 items-center gap-3 text-base">
+              <input
+                type="checkbox"
+                checked={stampPlaceOn}
+                onChange={e => chooseStampPlace(e.target.checked)}
+                className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <span>{t('settings.stamp.place')}</span>
+            </label>
+            <p className="text-sm text-gray-400">{t('settings.stamp.shareNote')}</p>
+          </div>
         </Section>
 
         <Section id="signature-heading" title={t('settings.signature.heading')}>

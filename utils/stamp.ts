@@ -47,7 +47,11 @@ export function drawStamp(context: CanvasRenderingContext2D, width: number, heig
   context.font = `600 ${addrSize}px ${FONT_FAMILY_OVERLAY}`;
   const addrLines = wrapWords(text.address, width * 0.92, t => context.measureText(t).width);
 
-  const bandHeight = pad * 2 + headLine * 2 + addrLines.length * addrLine;
+  // Only the parts with words are drawn: a part that is switched off in Settings is left out, and so is the band if nothing is left.
+  const headLines = [text.dateTime, text.coordinates].filter(Boolean);
+  if (headLines.length === 0 && addrLines.length === 0) return;
+
+  const bandHeight = pad * 2 + headLines.length * headLine + addrLines.length * addrLine;
   const top = text.position === 'bottom' ? Math.max(0, height - bandHeight) : 0;
   context.fillStyle = 'rgba(0, 0, 0, 0.55)';
   context.fillRect(0, top, width, bandHeight);
@@ -60,10 +64,12 @@ export function drawStamp(context: CanvasRenderingContext2D, width: number, heig
 
   let y = top + pad + headSize;
   context.font = `700 ${headSize}px ${FONT_FAMILY_OVERLAY}`;
-  context.fillText(text.dateTime, width / 2, y);
-  y += headLine;
-  context.fillText(text.coordinates, width / 2, y);
-  y += addrLine;
+  for (const l of headLines) {
+    context.fillText(l, width / 2, y);
+    y += headLine;
+  }
+  // The address starts one line below the last heading line (or at the top of the band when there is no heading).
+  y = top + pad + (headLines.length > 0 ? headSize + (headLines.length - 1) * headLine + addrLine : addrSize);
   context.font = `600 ${addrSize}px ${FONT_FAMILY_OVERLAY}`;
   for (const l of addrLines) {
     context.fillText(l, width / 2, y);
