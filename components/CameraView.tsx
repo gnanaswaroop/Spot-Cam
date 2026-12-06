@@ -15,7 +15,7 @@ import { FONT_FAMILY_OVERLAY } from '../utils/constants';
 import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
 import { canRecordVideo, formatDuration } from '../utils/video';
-import { getCaptureLandscape, getCapturePortrait, getRecordSound, getStampPosition, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
+import { getCaptureLandscape, getCapturePortrait, getRecordSound, getStampPlace, getStampPosition, getStampTime, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
 import { makeThumbnail } from '../utils/thumbnail';
 import { useCameraRecovery } from '../hooks/useCameraRecovery';
 import { continuousModes, openingZoom, pickWideLens, videoRequests, worthAskingAgain } from '../utils/cameraSettings';
@@ -309,11 +309,13 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
   /** The words stamped on a picture right now. */
   const stampText = (when: string): StampText => {
     const where = latestRef.current.location;
+    // Parts switched off in Settings are left out of the picture (the share message still has them all).
+    const place = getStampPlace();
     return {
       position: getStampPosition(),
-      dateTime: when,
-      coordinates: where ? `Lat: ${where.latitude.toFixed(5)}, Lon: ${where.longitude.toFixed(5)}` : 'Location not available', // the stamp itself stays in English
-      address: where?.address || '',
+      dateTime: getStampTime() ? when : '',
+      coordinates: place ? (where ? `Lat: ${where.latitude.toFixed(5)}, Lon: ${where.longitude.toFixed(5)}` : 'Location not available') : '', // the stamp itself stays in English
+      address: place ? where?.address || '' : '',
     };
   };
 
