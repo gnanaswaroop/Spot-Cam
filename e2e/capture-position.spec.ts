@@ -1,7 +1,8 @@
 /**
  * The capture bar's place on the camera screen, chosen in Settings: top or bottom in portrait, left or right in landscape.
  */
-import { expect, test, type Page } from './fixtures';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SITE, setUpGrantedCamera, skipIfNoCameraFrames } from './helpers';
 
 async function chooseInSettings(page: Page, label: string) {
@@ -30,15 +31,28 @@ test.describe('capture bar position', () => {
     expect(Math.round(l.x + l.width)).toBeCloseTo(landscape.width, -1);
   });
 
-  test('moves to the top in portrait when chosen in Settings', async ({ page, context }) => {
+  test('moves to the top in portrait when chosen in Settings (the band is moved to the bottom first)', async ({ page, context }) => {
+    await skipIfNoCameraFrames(page);
+    await setUpGrantedCamera(page, context);
+    await chooseInSettings(page, 'Top');
+    // The on-screen band is across the top by default, which would cover a top bar, so the bar goes to the bottom then.
+    // Moving the band to the bottom leaves the top free for the bar.
+    await page.evaluate(() => {
+      const stored = JSON.parse(localStorage.getItem('spotcam-settings') ?? '{}');
+      localStorage.setItem('spotcam-settings', JSON.stringify({ ...stored, infoDock: 'bottom' }));
+    });
+    const box = await openCamera(page, context, portrait);
+    expect(Math.round(box.y)).toBeLessThan(2);
+    const band = (await page.getByTestId('stamp-overlay').boundingBox())!;
+    expect(band.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+  });
+
+  test('stays at the bottom while the band is across the top, even when the top is chosen', async ({ page, context }) => {
     await skipIfNoCameraFrames(page);
     await setUpGrantedCamera(page, context);
     await chooseInSettings(page, 'Top');
     const box = await openCamera(page, context, portrait);
-    expect(Math.round(box.y)).toBeLessThan(2);
-    // The on-screen info band moves below the bar, so the two do not cover each other.
-    const band = (await page.getByTestId('stamp-overlay').boundingBox())!;
-    expect(band.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+    expect(Math.round(box.y + box.height)).toBeCloseTo(portrait.height, -1);
   });
 
   test('moves to the left in landscape when chosen in Settings', async ({ page, context }) => {

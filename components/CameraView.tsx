@@ -15,7 +15,8 @@ import { FONT_FAMILY_OVERLAY } from '../utils/constants';
 import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
 import { canRecordVideo, formatDuration } from '../utils/video';
-import { getCaptureLandscape, getCapturePortrait, getRecordSound, getStampPosition, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
+import { getCaptureLandscape, getCapturePortrait, getInfoDock, getRecordSound, getStampPosition, getVideoEnabled, getVideoMaxMinutes, setInfoDock } from '../utils/settings';
+import { type InfoDock, captureBarSides, dockFromPoint } from '../utils/infoDock';
 import { makeThumbnail } from '../utils/thumbnail';
 import { useCameraRecovery } from '../hooks/useCameraRecovery';
 import { continuousModes, openingZoom, pickWideLens, videoRequests, worthAskingAgain } from '../utils/cameraSettings';
@@ -56,10 +57,67 @@ const AddressLine = ({ location, status, onRetry }: { location: GeolocationData;
     return <p className="px-2">{t('camera.lookingUp')}</p>;
 };
 
-const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, pushDown, leftBar }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; pushDown?: boolean; leftBar?: boolean }) => {
+/** How long a press must last before the info band can be moved, in ms, and how far a finger may wander before it is a scroll. */
+const HOLD_TO_MOVE_MS = 450;
+const HOLD_SLOP_PX = 10;
+
+/** The classes that put the info band in one of the six spots; `leftBar` says the capture bar is on the left in landscape. */
+const bandPlace = (dock: InfoDock, leftBar: boolean): string => {
+  const vertical = dock.startsWith('top') ? 'top-0 bottom-auto' : 'bottom-0 top-auto';
+  // The Home and Settings buttons sit in the band's top corners, so the text starts below them in a corner.
+  if (dock.endsWith('left')) return `${vertical} left-0 right-auto max-w-[62%] pt-14 text-left short:left-0 short:right-auto short:pt-2`;
+  if (dock.endsWith('right')) return `${vertical} right-0 left-auto max-w-[62%] pt-14 text-right short:right-0 short:left-auto short:pt-2`;
+  return leftBar ? `${vertical} left-0 right-0 text-center short:left-24 short:right-0` : `${vertical} left-0 right-0 text-center short:left-0 short:right-24`;
+};
+
+const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, onMove }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; onMove: (dock: InfoDock) => void }) => {
   const { t } = useT();
+  // Hold the band and drag it to move it: where it is let go becomes its new place. Buttons on it still work as taps.
+  const press = useRef<{ id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> | undefined; moving: boolean } | null>(null);
+  const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
+  const endPress = () => {
+    if (press.current?.timer) clearTimeout(press.current.timer);
+    press.current = null;
+    setOffset(null);
+  };
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const el = e.currentTarget;
+    const pressed = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: undefined as ReturnType<typeof setTimeout> | undefined, moving: false };
+    pressed.timer = setTimeout(() => {
+      pressed.moving = true;
+      el.setPointerCapture?.(pressed.id);
+      setOffset({ x: 0, y: 0 });
+    }, HOLD_TO_MOVE_MS);
+    press.current = pressed;
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!p || p.id !== e.pointerId) return;
+    if (!p.moving) {
+      // Moved before the hold finished: it is a scroll or a tap, not a move.
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > HOLD_SLOP_PX) endPress();
+      return;
+    }
+    setOffset({ x: e.clientX - p.x, y: e.clientY - p.y });
+  };
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!p || p.id !== e.pointerId) return;
+    const wasMoving = p.moving;
+    endPress();
+    if (wasMoving) onMove(dockFromPoint(e.clientX, e.clientY, window.innerWidth, window.innerHeight));
+  };
   return (
-    <div data-testid="stamp-overlay" className={`absolute left-0 right-0 px-3 py-2 text-white text-center text-sm font-semibold bg-black/70 short:py-1 short:pl-12 short:text-xs short:leading-tight ${pushDown ? 'top-28' : 'top-0'} ${leftBar ? 'short:left-24 short:right-0' : 'short:right-24'}`} style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)' }}>
+    <div
+      data-testid="stamp-overlay"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={endPress}
+      onContextMenu={e => e.preventDefault()}
+      className={`absolute px-3 py-2 text-white text-sm font-semibold bg-black/60 select-none short:py-1 short:pl-12 short:text-xs short:leading-tight ${bandPlace(dock, leftBar)} ${offset ? 'ring-2 ring-white/70 opacity-80' : ''}`}
+      style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)', transform: offset ? `translate(${offset.x}px, ${offset.y}px)` : undefined }}>
         {/* Brand badge: lives inside the existing band so it costs no vertical space. Tap to go home. */}
         <button onClick={onHome} className="absolute left-2 top-2 flex flex-col items-center gap-0.5 rounded-xl bg-white/10 p-1 hover:bg-white/20 min-[390px]:flex-row min-[390px]:gap-1.5 min-[390px]:rounded-full min-[390px]:pe-2.5" aria-label={t('camera.home')}>
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6 rounded-[22%]" />
@@ -171,6 +229,13 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
   // Where the capture bar sits (chosen in Settings): top or bottom in portrait, left or right in landscape.
   const [capturePortrait] = useState(getCapturePortrait);
   const [captureLandscape] = useState(getCaptureLandscape);
+  // The on-screen info band can be moved; the capture bar goes to the other side wherever the band would cover it.
+  const [infoDock, setInfoDockState] = useState<InfoDock>(getInfoDock);
+  const onMoveInfo = (dock: InfoDock) => {
+    setInfoDock(dock);
+    setInfoDockState(dock);
+  };
+  const sides = captureBarSides(infoDock, { portrait: capturePortrait, landscape: captureLandscape });
   const [mode, setMode] = useState<'photo' | 'video'>('photo');
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -516,7 +581,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       )}
 
       {/* Live data overlay */}
-      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} pushDown={capturePortrait === 'top'} leftBar={captureLandscape === 'left'} />
+      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} onMove={onMoveInfo} />
       
       {/* Location permission is required: the stamp is the whole point of the app */}
       {locationBlocked && !error && (
@@ -563,7 +628,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       
       {/* What the shutter does (Photo or Video), or while recording the running time */}
       {videoEnabled && (
-        <div className={`absolute left-0 right-0 z-10 flex justify-center short:bottom-2 short:justify-start ${capturePortrait === 'top' ? 'bottom-4' : 'bottom-[7.25rem]'} ${captureLandscape === 'left' ? 'short:left-24 short:right-2' : 'short:left-2 short:right-24'}`}>
+        <div className={`absolute left-0 right-0 z-10 flex justify-center short:bottom-2 short:top-auto short:justify-start ${sides.portrait === 'top' ? 'top-[7.25rem] bottom-auto' : 'bottom-[7.25rem] top-auto'} ${sides.landscape === 'left' ? 'short:left-24 short:right-2' : 'short:left-2 short:right-24'}`}>
           {recording ? (
             <p role="timer" data-testid="recording-timer" className="flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white">
               <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
@@ -584,7 +649,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       {recordNote && <p role="status" className="absolute bottom-[10.25rem] z-10 mx-4 rounded bg-black/70 p-1 text-center text-xs text-amber-300 short:bottom-auto short:right-28 short:top-24">{recordNote}</p>}
 
       {/* Bottom control bar */}
-      <div data-testid="control-bar" className={`absolute left-0 right-0 h-28 bg-gray-950/85 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${capturePortrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${captureLandscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
+      <div data-testid="control-bar" className={`absolute left-0 right-0 h-28 bg-gray-950/85 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${sides.portrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${sides.landscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
         {lastPhotoUrl ? (
           <button onClick={onSwitchView} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-white bg-gray-700 transition hover:opacity-90" aria-label={t('camera.openGallery')} data-testid="last-photo">
             <img src={lastPhotoUrl} alt="" className="h-full w-full object-cover" />

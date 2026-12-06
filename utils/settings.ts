@@ -6,6 +6,7 @@
 import { DEFAULT_MAP_SERVICE, isMapService, type MapService } from './maps';
 import { isValidTtl } from './photoExpiry';
 import { isLanguage, type LanguageCode } from './i18n';
+import { DEFAULT_INFO_DOCK, isInfoDock, type InfoDock } from './infoDock';
 
 const STORAGE_KEY = 'spotcam-settings';
 
@@ -22,6 +23,8 @@ export type CapturePortrait = 'bottom' | 'top';
 export type CaptureLandscape = 'right' | 'left';
 
 interface StoredSettings {
+  /** Where the on-screen date and place band was last put (see utils/infoDock.ts). Missing means across the top. */
+  infoDock?: InfoDock;
   /** Where the capture bar sits in portrait. Missing means the bottom. */
   capturePortrait?: CapturePortrait;
   /** Where the capture bar sits in landscape. Missing means the right. */
@@ -183,6 +186,20 @@ export function setCaptureLandscape(position: CaptureLandscape) {
   const settings = readStored();
   if (position === 'right') delete settings.captureLandscape;
   else settings.captureLandscape = position;
+  writeStored(settings);
+}
+
+/** Where the on-screen info band sits. Across the top unless the person moved it. */
+export function getInfoDock(): InfoDock {
+  const stored = readStored().infoDock;
+  return isInfoDock(stored) ? stored : DEFAULT_INFO_DOCK;
+}
+
+/** Saves where the band was put. Across the top is the default, so it removes the stored value. */
+export function setInfoDock(dock: InfoDock) {
+  const settings = readStored();
+  if (dock === DEFAULT_INFO_DOCK) delete settings.infoDock;
+  else settings.infoDock = dock;
   writeStored(settings);
 }
 

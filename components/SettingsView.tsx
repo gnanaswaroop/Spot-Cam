@@ -547,6 +547,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
           </button>
         </Section>
 
+        {/* Read-only: what the camera responds to, so people know these are there. */}
+        <Section id="gestures-heading" title={t('settings.gestures.heading')}>
+          <ul className="list-disc space-y-2 ps-6 text-sm text-gray-300">
+            <li>{t('settings.gestures.doubleTap')}</li>
+            <li>{t('settings.gestures.swipe')}</li>
+            <li>{t('settings.gestures.pinch')}</li>
+            <li>{t('settings.gestures.drag')}</li>
+            <li>{t('settings.gestures.viewerKeys')}</li>
+          </ul>
+        </Section>
+
         <Section id="about-heading" title={t('settings.about.heading')}>
           <p className="text-sm text-gray-300">{t('settings.about.version', { version: APP_VERSION })}</p>
           <p className="text-sm text-gray-300">
