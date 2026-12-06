@@ -1,7 +1,8 @@
 /**
  * The capture bar's place on the camera screen, chosen in Settings: top or bottom in portrait, left or right in landscape.
  */
-import { expect, test, type Page } from './fixtures';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SITE, setUpGrantedCamera, skipIfNoCameraFrames } from './helpers';
 
 async function chooseInSettings(page: Page, label: string) {
