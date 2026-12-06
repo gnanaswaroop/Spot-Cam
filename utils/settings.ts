@@ -6,6 +6,7 @@
 import { DEFAULT_MAP_SERVICE, isMapService, type MapService } from './maps';
 import { isValidTtl } from './photoExpiry';
 import { isLanguage, type LanguageCode } from './i18n';
+import { DEFAULT_INFO_DOCK, isInfoDock, type InfoDock } from './infoDock';
 
 const STORAGE_KEY = 'spotcam-settings';
 
@@ -22,6 +23,8 @@ export type CapturePortrait = 'bottom' | 'top';
 export type CaptureLandscape = 'right' | 'left';
 
 interface StoredSettings {
+  /** Where the on-screen date and place band was last put (see utils/infoDock.ts). Missing means across the top. */
+  infoDock?: InfoDock;
   /** Where the capture bar sits in portrait. Missing means the bottom. */
   capturePortrait?: CapturePortrait;
   /** Where the capture bar sits in landscape. Missing means the right. */
@@ -155,15 +158,12 @@ export function setShareSignature(on: boolean) {
 
 /** Where the stamp text goes on the picture. The top unless the person chose the bottom. */
 export function getStampPosition(): StampPosition {
-  return readStored().stampPosition === 'bottom' ? 'bottom' : 'top';
+  return getInfoDock().startsWith('bottom') ? 'bottom' : 'top';
 }
 
-/** Saves the position. The top is the default, so it removes the stored value. */
+/** Saves the position by putting the on-screen band across the top or the bottom: the picture follows where the band is. */
 export function setStampPosition(position: StampPosition) {
-  const settings = readStored();
-  if (position === 'top') delete settings.stampPosition;
-  else settings.stampPosition = position;
-  writeStored(settings);
+  setInfoDock(position === 'bottom' ? 'bottom' : 'top');
 }
 
 /** Where the capture bar sits in portrait: the bottom (the default) or the top. */
@@ -211,6 +211,23 @@ export function setStampPlace(on: boolean) {
   const settings = readStored();
   if (on) delete settings.stampPlace;
   else settings.stampPlace = false;
+  writeStored(settings);
+}
+
+/** Where the on-screen info band sits. Across the top unless the person moved it. */
+export function getInfoDock(): InfoDock {
+  const stored = readStored();
+  if (isInfoDock(stored.infoDock)) return stored.infoDock;
+  // Chosen before the band could be moved: the bottom stamp position of the earlier setting still applies.
+  return stored.stampPosition === 'bottom' ? 'bottom' : DEFAULT_INFO_DOCK;
+}
+
+/** Saves where the band was put. Across the top is the default, so it removes the stored value. */
+export function setInfoDock(dock: InfoDock) {
+  const settings = readStored();
+  delete settings.stampPosition; // the band's place is the one source now; the earlier separate choice is dropped
+  if (dock === DEFAULT_INFO_DOCK) delete settings.infoDock;
+  else settings.infoDock = dock;
   writeStored(settings);
 }
 
