@@ -15,7 +15,7 @@ import { FONT_FAMILY_OVERLAY } from '../utils/constants';
 import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
 import { canRecordVideo, formatDuration } from '../utils/video';
-import { getRecordSound, getStampPosition, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
+import { getCaptureLandscape, getCapturePortrait, getRecordSound, getStampPosition, getVideoEnabled, getVideoMaxMinutes } from '../utils/settings';
 import { makeThumbnail } from '../utils/thumbnail';
 import { useCameraRecovery } from '../hooks/useCameraRecovery';
 import { continuousModes, openingZoom, pickWideLens, videoRequests, worthAskingAgain } from '../utils/cameraSettings';
@@ -56,10 +56,10 @@ const AddressLine = ({ location, status, onRetry }: { location: GeolocationData;
     return <p className="px-2">{t('camera.lookingUp')}</p>;
 };
 
-const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void }) => {
+const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, pushDown, leftBar }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; pushDown?: boolean; leftBar?: boolean }) => {
   const { t } = useT();
   return (
-    <div data-testid="stamp-overlay" className="absolute top-0 left-0 right-0 px-3 py-2 text-white text-center text-sm font-semibold bg-black/70 short:right-24 short:py-1 short:pl-12 short:text-xs short:leading-tight" style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)' }}>
+    <div data-testid="stamp-overlay" className={`absolute left-0 right-0 px-3 py-2 text-white text-center text-sm font-semibold bg-black/70 short:py-1 short:pl-12 short:text-xs short:leading-tight ${pushDown ? 'top-28' : 'top-0'} ${leftBar ? 'short:left-24 short:right-0' : 'short:right-24'}`} style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)' }}>
         {/* Brand badge: lives inside the existing band so it costs no vertical space. Tap to go home. */}
         <button onClick={onHome} className="absolute left-2 top-2 flex flex-col items-center gap-0.5 rounded-xl bg-white/10 p-1 hover:bg-white/20 min-[390px]:flex-row min-[390px]:gap-1.5 min-[390px]:rounded-full min-[390px]:pe-2.5" aria-label={t('camera.home')}>
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6 rounded-[22%]" />
@@ -168,6 +168,9 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
 
   // Video: offered when it is turned on in Settings and the browser can record the camera with the stamp drawn on every frame.
   const [videoEnabled] = useState(() => getVideoEnabled() && canRecordVideo());
+  // Where the capture bar sits (chosen in Settings): top or bottom in portrait, left or right in landscape.
+  const [capturePortrait] = useState(getCapturePortrait);
+  const [captureLandscape] = useState(getCaptureLandscape);
   const [mode, setMode] = useState<'photo' | 'video'>('photo');
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -513,7 +516,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       )}
 
       {/* Live data overlay */}
-      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} />
+      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} pushDown={capturePortrait === 'top'} leftBar={captureLandscape === 'left'} />
       
       {/* Location permission is required: the stamp is the whole point of the app */}
       {locationBlocked && !error && (
@@ -560,7 +563,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       
       {/* What the shutter does (Photo or Video), or while recording the running time */}
       {videoEnabled && (
-        <div className="absolute bottom-[7.25rem] left-0 right-0 z-10 flex justify-center short:bottom-2 short:left-2 short:right-24 short:justify-start">
+        <div className={`absolute left-0 right-0 z-10 flex justify-center short:bottom-2 short:justify-start ${capturePortrait === 'top' ? 'bottom-4' : 'bottom-[7.25rem]'} ${captureLandscape === 'left' ? 'short:left-24 short:right-2' : 'short:left-2 short:right-24'}`}>
           {recording ? (
             <p role="timer" data-testid="recording-timer" className="flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white">
               <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
@@ -581,7 +584,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       {recordNote && <p role="status" className="absolute bottom-[10.25rem] z-10 mx-4 rounded bg-black/70 p-1 text-center text-xs text-amber-300 short:bottom-auto short:right-28 short:top-24">{recordNote}</p>}
 
       {/* Bottom control bar */}
-      <div data-testid="control-bar" className="absolute bottom-0 left-0 right-0 h-28 bg-gray-950/85 border-t border-white/10 flex items-center justify-around short:top-0 short:left-auto short:h-auto short:w-24 short:flex-col short:border-t-0 short:border-l">
+      <div data-testid="control-bar" className={`absolute left-0 right-0 h-28 bg-gray-950/85 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${capturePortrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${captureLandscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
         {lastPhotoUrl ? (
           <button onClick={onSwitchView} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-white bg-gray-700 transition hover:opacity-90" aria-label={t('camera.openGallery')} data-testid="last-photo">
             <img src={lastPhotoUrl} alt="" className="h-full w-full object-cover" />

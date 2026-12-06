@@ -21,6 +21,12 @@ import {
   getStampPosition,
   setStampPosition,
   type StampPosition,
+  getCapturePortrait,
+  setCapturePortrait,
+  getCaptureLandscape,
+  setCaptureLandscape,
+  type CapturePortrait,
+  type CaptureLandscape,
   getVideoEnabled,
   getVideoMaxMinutes,
   isCacheRadiusCustomised,
@@ -153,6 +159,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
     setMapService(service);
     setMapServiceState(service);
     setStatus(t('settings.maps.saved', { name: MAP_SERVICES.find(s => s.id === service)!.label }));
+  };
+
+  // Where the capture bar sits: top or bottom in portrait, left or right in landscape; saved as soon as it is chosen.
+  const [capturePortrait, setCapturePortraitState] = useState<CapturePortrait>(getCapturePortrait);
+  const [captureLandscape, setCaptureLandscapeState] = useState<CaptureLandscape>(getCaptureLandscape);
+  const chooseCapturePortrait = (position: CapturePortrait) => {
+    setCapturePortrait(position);
+    setCapturePortraitState(position);
+  };
+  const chooseCaptureLandscape = (position: CaptureLandscape) => {
+    setCaptureLandscape(position);
+    setCaptureLandscapeState(position);
   };
 
   // Where the stamp text goes on the picture (top or bottom); saved as soon as it is chosen.
@@ -342,6 +360,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
                   {service.label}
                   {service.id === 'google' && <span className="text-gray-400"> {t('common.default')}</span>}
                 </span>
+              </label>
+            ))}
+          </fieldset>
+        </Section>
+
+        <Section id="capture-heading" title={t('settings.capture.heading')}>
+          <fieldset className="space-y-2">
+            <legend className="text-sm text-gray-300">{t('settings.capture.portrait')}</legend>
+            {(['bottom', 'top'] as const).map(position => (
+              <label key={`p-${position}`} className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="radio"
+                  name="capture-portrait"
+                  checked={capturePortrait === position}
+                  onChange={() => chooseCapturePortrait(position)}
+                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                <span>{t(position === 'bottom' ? 'settings.capture.bottom' : 'settings.capture.top')}</span>
+              </label>
+            ))}
+            <legend className="pt-2 text-sm text-gray-300">{t('settings.capture.landscape')}</legend>
+            {(['right', 'left'] as const).map(position => (
+              <label key={`l-${position}`} className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="radio"
+                  name="capture-landscape"
+                  checked={captureLandscape === position}
+                  onChange={() => chooseCaptureLandscape(position)}
+                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                <span>{t(position === 'right' ? 'settings.capture.right' : 'settings.capture.left')}</span>
               </label>
             ))}
           </fieldset>

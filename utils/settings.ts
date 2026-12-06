@@ -17,7 +17,15 @@ export const CACHE_RADIUS_MAX_M = 500;
 /** Where the stamp text goes on the picture: across the top (the default) or the bottom. */
 export type StampPosition = 'top' | 'bottom';
 
+/** Where the capture button sits in portrait (the bottom, or the top) and in landscape (the right, or the left). */
+export type CapturePortrait = 'bottom' | 'top';
+export type CaptureLandscape = 'right' | 'left';
+
 interface StoredSettings {
+  /** Where the capture bar sits in portrait. Missing means the bottom. */
+  capturePortrait?: CapturePortrait;
+  /** Where the capture bar sits in landscape. Missing means the right. */
+  captureLandscape?: CaptureLandscape;
   /** Where the stamp text goes. Missing means the top. */
   stampPosition?: StampPosition;
   cacheRadiusM?: number;
@@ -151,6 +159,30 @@ export function setStampPosition(position: StampPosition) {
   const settings = readStored();
   if (position === 'top') delete settings.stampPosition;
   else settings.stampPosition = position;
+  writeStored(settings);
+}
+
+/** Where the capture bar sits in portrait: the bottom (the default) or the top. */
+export function getCapturePortrait(): CapturePortrait {
+  return readStored().capturePortrait === 'top' ? 'top' : 'bottom';
+}
+
+export function setCapturePortrait(position: CapturePortrait) {
+  const settings = readStored();
+  if (position === 'bottom') delete settings.capturePortrait;
+  else settings.capturePortrait = position;
+  writeStored(settings);
+}
+
+/** Where the capture bar sits in landscape: the right (the default) or the left. */
+export function getCaptureLandscape(): CaptureLandscape {
+  return readStored().captureLandscape === 'left' ? 'left' : 'right';
+}
+
+export function setCaptureLandscape(position: CaptureLandscape) {
+  const settings = readStored();
+  if (position === 'right') delete settings.captureLandscape;
+  else settings.captureLandscape = position;
   writeStored(settings);
 }
 
