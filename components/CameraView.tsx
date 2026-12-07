@@ -669,8 +669,8 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
 
       {/* Bottom control bar */}
       <div data-testid="control-bar" className={upright
-        ? `absolute top-0 bottom-0 w-24 bg-gray-950/85 flex flex-col items-center justify-around border-white/10 ${sides.landscape === 'left' ? 'left-0 right-auto border-r' : 'left-auto right-0 border-l'}`
-        : `absolute left-0 right-0 h-28 bg-gray-950/85 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${sides.portrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${sides.landscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
+        ? `absolute top-0 bottom-0 w-24 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-around border-white/10 ${sides.landscape === 'left' ? 'left-0 right-auto border-r' : 'left-auto right-0 border-l'}`
+        : `absolute left-0 right-0 h-28 bg-black/40 backdrop-blur-sm flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${sides.portrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${sides.landscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
         {lastPhotoUrl ? (
           <button onClick={onSwitchView} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-white bg-gray-700 transition hover:opacity-90" aria-label={t('camera.openGallery')} data-testid="last-photo">
             <img src={lastPhotoUrl} alt="" className="h-full w-full object-cover" />
