@@ -12,7 +12,7 @@ interface PrivacyViewProps {
   onBack: () => void;
 }
 
-export const PRIVACY_LAST_UPDATED = '28 November 2026';
+export const PRIVACY_LAST_UPDATED = '7 December 2026';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mt-8">
@@ -98,6 +98,12 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onBack }) => {
             <ExternalLink href="https://www.bigdatacloud.com/privacy">BigDataCloud</ExternalLink> and the{' '}
             <ExternalLink href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation</ExternalLink>. Map data ©
             OpenStreetMap contributors.
+          </p>
+          <p>
+            <strong className="text-white">Map pictures.</strong> The small map on a picture is made from map tiles that your browser
+            downloads from <strong className="text-white">OpenStreetMap</strong> (tile.openstreetmap.org). The tile requests reveal your
+            approximate position (the map square around you), together with your IP address and basic browser details. You can switch the map
+            off in Settings.
           </p>
           <p>
             <strong className="text-white">GitHub Pages (hosting).</strong> The SpotCam website is served by GitHub Pages. When you open

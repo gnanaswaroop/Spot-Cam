@@ -9,10 +9,14 @@ import { test as base, expect } from '@playwright/test';
 
 export const GEOCODER_HOSTS = /(photon\.komoot\.io|api\.bigdatacloud\.net|nominatim\.openstreetmap\.org)/;
 
+/** The map tiles behind the small map on a picture: blocked for the same reason, unless a test answers them. */
+export const TILE_HOSTS = /tile\.openstreetmap\.org/;
+
 export const test = base.extend<{ blockRealGeocoders: void }>({
   blockRealGeocoders: [
     async ({ context }, use) => {
       await context.route(GEOCODER_HOSTS, route => route.abort('failed'));
+      await context.route(TILE_HOSTS, route => route.abort('failed'));
       await use();
     },
     { auto: true },

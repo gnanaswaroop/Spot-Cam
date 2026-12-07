@@ -8,6 +8,7 @@ import { useGeolocation, AddressStatus } from '../hooks/useGeolocation';
 import { usePermissionState } from '../hooks/usePermissionState';
 import { usePinchZoom } from '../hooks/usePinchZoom';
 import { useCameraGestures } from '../hooks/useCameraGestures';
+import { useMiniMap } from '../hooks/useMiniMap';
 import { modeAfterSwipe } from '../utils/cameraGestures';
 import { PermissionNotice } from './PermissionNotice';
 import { GalleryIcon, SettingsIcon, SwitchCameraIcon } from './icons';
@@ -15,7 +16,7 @@ import { FONT_FAMILY_OVERLAY } from '../utils/constants';
 import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
 import { canRecordVideo, formatDuration } from '../utils/video';
-import { getCaptureLandscape, getCapturePortrait, getInfoDock, getRecordSound, getStampPlace, getStampPosition, getStampTime, getVideoEnabled, getVideoMaxMinutes, setInfoDock } from '../utils/settings';
+import { getCaptureLandscape, getCapturePortrait, getInfoDock, getRecordSound, getStampMap, getStampPlace, getStampPosition, getStampTime, getVideoEnabled, getVideoMaxMinutes, setInfoDock } from '../utils/settings';
 import { type InfoDock, captureBarSides, dockFromPoint } from '../utils/infoDock';
 import { makeThumbnail } from '../utils/thumbnail';
 import { useCameraRecovery } from '../hooks/useCameraRecovery';
@@ -371,6 +372,9 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
     if (video && stream && video.srcObject !== stream) video.srcObject = stream;
   });
 
+  // The small map for the place, built ahead so a capture never waits for it.
+  const miniMap = useMiniMap(location?.latitude, location?.longitude, getStampMap() !== 'off');
+
   /** The words stamped on a picture right now. */
   const stampText = (when: string): StampText => {
     const where = latestRef.current.location;
@@ -381,6 +385,8 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       dateTime: getStampTime() ? when : '',
       coordinates: place ? (where ? `Lat: ${where.latitude.toFixed(5)}, Lon: ${where.longitude.toFixed(5)}` : 'Location not available') : '', // the stamp itself stays in English
       address: place ? where?.address || '' : '',
+      map: getStampMap() !== 'off' ? miniMap.current : null,
+      mapSide: getStampMap() === 'left' ? 'left' : 'right',
     };
   };
 
@@ -533,12 +539,28 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
 
   // A double tap on the picture takes the photo (or starts or stops a video, in Video mode), in portrait and landscape alike.
   // A sideways swipe changes the mode: right to left for Video, left to right for Photo.
+  const captureOrRecord = () => {
+    if (mode !== 'video') handleCapture();
+    else if (recording) stopVideo();
+    else void startVideo();
+  };
+  // The Space bar does the same as a double tap. On a button or a field it keeps its own meaning (Space presses a focused button).
+  const spaceRef = useRef(captureOrRecord);
+  spaceRef.current = captureOrRecord;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, input, select, textarea, [role="dialog"], [contenteditable="true"]')) return;
+      e.preventDefault();
+      spaceRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const gestures = useCameraGestures(
-    () => {
-      if (mode !== 'video') handleCapture();
-      else if (recording) stopVideo();
-      else void startVideo();
-    },
+    captureOrRecord,
     swipe => {
       if (videoEnabled && !recording) setMode(modeAfterSwipe(swipe));
     },
