@@ -11,7 +11,7 @@ import { useCameraGestures } from '../hooks/useCameraGestures';
 import { useMiniMap } from '../hooks/useMiniMap';
 import { modeAfterSwipe } from '../utils/cameraGestures';
 import { PermissionNotice } from './PermissionNotice';
-import { GalleryIcon, SettingsIcon, SwitchCameraIcon } from './icons';
+import { CameraIcon, GalleryIcon, SettingsIcon, SwitchCameraIcon, VideoIcon } from './icons';
 import { FONT_FAMILY_OVERLAY } from '../utils/constants';
 import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
@@ -659,26 +659,6 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
         </div>
       )}
       
-      {/* What the shutter does (Photo or Video), or while recording the running time */}
-      {videoEnabled && (
-        <div className={`absolute left-0 right-0 z-10 flex justify-center short:bottom-2 short:top-auto short:justify-start ${sides.portrait === 'top' ? 'top-[7.25rem] bottom-auto' : 'bottom-[7.25rem] top-auto'} ${sides.landscape === 'left' ? 'short:left-24 short:right-2' : 'short:left-2 short:right-24'}`}>
-          {recording ? (
-            <p role="timer" data-testid="recording-timer" className="flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white">
-              <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
-              <span className="sr-only">{t('camera.recordingSr')}</span>
-              {formatDuration(elapsedMs)} / {formatDuration(getVideoMaxMinutes() * 60_000)}
-            </p>
-          ) : (
-            <div role="group" aria-label={t('camera.mode')} className="flex rounded-full bg-black/60 p-0.5 text-sm font-semibold text-white">
-              {([['photo', t('common.photo')], ['video', t('common.video')]] as const).map(([m, label]) => (
-                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-9 rounded-full px-4 ${mode === m ? 'bg-white text-gray-900' : 'hover:bg-white/20'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
       {recordNote && <p role="status" className="absolute bottom-[10.25rem] z-10 mx-4 rounded bg-black/70 p-1 text-center text-xs text-amber-300 short:bottom-auto short:right-28 short:top-24">{recordNote}</p>}
 
       {/* Bottom control bar */}
@@ -691,6 +671,28 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
           <button onClick={onSwitchView} className="text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors" aria-label={t('camera.openGallery')}>
             <GalleryIcon className="w-8 h-8" />
           </button>
+        )}
+        {/* What the shutter does (Photo or Video), or while recording the running time. In portrait it floats just outside the bar, on
+            the picture side; in landscape it is one of the bar's own controls, stacked above the capture button with icons for text. */}
+        {videoEnabled && (
+          <div className={`pointer-events-none absolute left-0 right-0 z-10 flex justify-center short:pointer-events-auto short:static short:block ${sides.portrait === 'top' ? 'top-full mt-1' : 'bottom-full mb-1'}`}>
+            {recording ? (
+              <p role="timer" data-testid="recording-timer" className="pointer-events-auto flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white short:flex-col short:gap-1 short:rounded-xl short:px-2 short:text-xs">
+                <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
+                <span className="sr-only">{t('camera.recordingSr')}</span>
+                {formatDuration(elapsedMs)} / {formatDuration(getVideoMaxMinutes() * 60_000)}
+              </p>
+            ) : (
+              <div role="group" aria-label={t('camera.mode')} className="pointer-events-auto flex rounded-full bg-black/60 p-0.5 text-sm font-semibold text-white short:flex-col short:gap-1">
+                {([['photo', t('common.photo'), CameraIcon], ['video', t('common.video'), VideoIcon]] as const).map(([m, label, Icon]) => (
+                  <button key={m} type="button" aria-label={label} aria-pressed={mode === m} onClick={() => setMode(m)} className={`flex min-h-9 items-center justify-center rounded-full px-4 short:h-11 short:w-11 short:min-h-0 short:px-0 ${mode === m ? 'bg-white text-gray-900' : 'hover:bg-white/20'}`}>
+                    <span className="short:hidden">{label}</span>
+                    <Icon className="hidden h-6 w-6 short:block" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
         {mode === 'video' ? (
           <button onClick={recording ? stopVideo : startVideo} disabled={!canCapture && !recording} className="disabled:opacity-40 disabled:cursor-not-allowed w-20 h-20 rounded-full border-4 border-white bg-transparent flex items-center justify-center group" aria-label={recording ? t('camera.stop') : t('camera.record')}>
