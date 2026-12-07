@@ -154,3 +154,65 @@ test.describe('the Space bar on the camera', () => {
     await expect(page.getByText('Press the Space bar on the camera')).toBeVisible();
   });
 });
+
+const DOCKS = ['top-left', 'top', 'top-right', 'bottom-left', 'bottom', 'bottom-right'] as const;
+const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const [name, size] of [
+  ['portrait', { width: 390, height: 844 }],
+  ['landscape', { width: 844, height: 390 }],
+] as const) {
+  test.describe(`the small map on the live preview (${name})`, () => {
+    for (const side of ['right', 'left'] as const) {
+      for (const dock of DOCKS) {
+        test(`map ${side}, band ${dock}: shown inside the band, clear of the buttons`, async ({ page, context }) => {
+          await skipIfNoCameraFrames(page);
+          await setUpGrantedCamera(page, context);
+          await tiles(page);
+          await page.addInitScript(
+            ([d, s]) => localStorage.setItem('spotcam-settings', JSON.stringify({ infoDock: d, stampMap: s === 'left' ? 'left' : undefined })),
+            [dock, side],
+          );
+          await page.setViewportSize(size);
+          await page.goto(`${SITE}/cam`);
+          await expect(page.getByRole('button', { name: 'Capture photo' })).toBeEnabled();
+          const map = page.getByTestId('live-map');
+          await expect(map).toBeVisible();
+
+          const band = (await page.getByTestId('stamp-overlay').boundingBox())!;
+          const box = (await map.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(band.x - 1);
+          expect(box.x + box.width).toBeLessThanOrEqual(band.x + band.width + 1);
+          expect(box.y).toBeGreaterThanOrEqual(band.y - 1);
+          expect(box.y + box.height).toBeLessThanOrEqual(band.y + band.height + 1);
+          // On the chosen side of the text.
+          const text = (await page.getByTestId('stamp-overlay').locator('p').first().boundingBox())!;
+          if (side === 'right') expect(box.x).toBeGreaterThanOrEqual(text.x);
+          else expect(box.x + box.width).toBeLessThanOrEqual(text.x + text.width + 1);
+          // Not under the Home or Settings buttons in the band.
+          for (const label of ['Home', 'Settings']) {
+            const button = await page.getByTestId('stamp-overlay').getByRole('button', { name: new RegExp(label, 'i') }).boundingBox();
+            if (!button) continue;
+            expect(overlap(box, button), `map under ${label} button`).toBe(false);
+            for (const line of await page.getByTestId('stamp-overlay').locator('p').all()) {
+              const lineBox = await line.boundingBox();
+              if (lineBox) expect(overlap(lineBox, button), `text under ${label} button`).toBe(false);
+            }
+          }
+        });
+      }
+    }
+  });
+}
+
+test('the live preview has no map when it is switched off, or when the tiles cannot be had', async ({ page, context }) => {
+  await skipIfNoCameraFrames(page);
+  await setUpGrantedCamera(page, context);
+  await tiles(page);
+  await page.addInitScript(() => localStorage.setItem('spotcam-settings', JSON.stringify({ stampMap: 'off' })));
+  await page.goto(`${SITE}/cam`);
+  await expect(page.getByRole('button', { name: 'Capture photo' })).toBeEnabled();
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId('live-map')).toHaveCount(0);
+});

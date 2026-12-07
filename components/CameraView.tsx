@@ -71,8 +71,11 @@ const bandPlace = (dock: InfoDock, leftBar: boolean): string => {
   return leftBar ? `${vertical} left-0 right-0 text-center short:left-24 short:right-0` : `${vertical} left-0 right-0 text-center short:left-0 short:right-24`;
 };
 
-const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, onMove }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; onMove: (dock: InfoDock) => void }) => {
+const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, onMove, mapUrl, mapSide }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; onMove: (dock: InfoDock) => void; mapUrl: string | null; mapSide: 'left' | 'right' }) => {
   const { t } = useT();
+  // With a small map the text sits at the other end of the band, as in the saved picture.
+  const withMap = Boolean(mapUrl);
+  const centreAlign = withMap ? (mapSide === 'right' ? 'text-left' : 'text-right') : 'text-center';
   // Hold the band and drag it to move it: where it is let go becomes its new place. Buttons on it still work as taps.
   const press = useRef<{ id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> | undefined; moving: boolean } | null>(null);
   const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
@@ -117,7 +120,7 @@ const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, on
       onPointerUp={onPointerUp}
       onPointerCancel={endPress}
       onContextMenu={e => e.preventDefault()}
-      className={`absolute px-3 py-2 text-white text-sm font-semibold bg-black/60 select-none short:py-1 short:pl-12 short:text-xs short:leading-tight ${bandPlace(dock, leftBar)} ${offset ? 'ring-2 ring-white/70 opacity-80' : ''}`}
+      className={`absolute px-3 py-2 text-white text-sm font-semibold bg-black/60 select-none short:py-1 short:pl-12 short:text-xs short:leading-tight ${bandPlace(dock, leftBar).replace('text-center', centreAlign)} ${withMap ? 'pt-12 short:pt-1 short:pl-28 short:pr-12' : ''} ${offset ? 'ring-2 ring-white/70 opacity-80' : ''}`}
       style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)', transform: offset ? `translate(${offset.x}px, ${offset.y}px)` : undefined }}>
         {/* Brand badge: lives inside the existing band so it costs no vertical space. Tap to go home. */}
         <button onClick={onHome} className="absolute left-2 top-2 flex flex-col items-center gap-0.5 rounded-xl bg-white/10 p-1 hover:bg-white/20 min-[390px]:flex-row min-[390px]:gap-1.5 min-[390px]:rounded-full min-[390px]:pe-2.5" aria-label={t('camera.home')}>
@@ -127,15 +130,21 @@ const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, on
         <button onClick={onOpenSettings} className="absolute right-2 top-2 rounded-full bg-white/10 p-1.5 hover:bg-white/20" aria-label={t('camera.settings')}>
             <SettingsIcon className="h-5 w-5" />
         </button>
-        <p>{dateTime}</p>
-        {location ? (
-            <>
-                <p>Lat: {location.latitude.toFixed(5)}, Lon: {location.longitude.toFixed(5)}</p>
-                <AddressLine location={location} status={addressStatus} onRetry={onRetryAddress} />
-            </>
-        ) : (
-            <p>{t('camera.locating')}</p>
-        )}
+        <div className="flex items-end gap-3">
+            {withMap && mapSide === 'left' && <img data-testid="live-map" src={mapUrl ?? ''} alt="" draggable={false} className="h-16 w-16 shrink-0 rounded border-2 border-white short:h-12 short:w-12" />}
+            <div className="min-w-0 flex-1">
+            <p>{dateTime}</p>
+            {location ? (
+                <>
+                    <p>Lat: {location.latitude.toFixed(5)}, Lon: {location.longitude.toFixed(5)}</p>
+                    <AddressLine location={location} status={addressStatus} onRetry={onRetryAddress} />
+                </>
+            ) : (
+                <p>{t('camera.locating')}</p>
+            )}
+            </div>
+            {withMap && mapSide === 'right' && <img data-testid="live-map" src={mapUrl ?? ''} alt="" draggable={false} className="h-16 w-16 shrink-0 rounded border-2 border-white short:h-12 short:w-12" />}
+        </div>
     </div>
   );
 };
@@ -385,7 +394,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       dateTime: getStampTime() ? when : '',
       coordinates: place ? (where ? `Lat: ${where.latitude.toFixed(5)}, Lon: ${where.longitude.toFixed(5)}` : 'Location not available') : '', // the stamp itself stays in English
       address: place ? where?.address || '' : '',
-      map: getStampMap() !== 'off' ? miniMap.current : null,
+      map: getStampMap() !== 'off' ? miniMap.canvas.current : null,
       mapSide: getStampMap() === 'left' ? 'left' : 'right',
     };
   };
@@ -605,7 +614,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       )}
 
       {/* Live data overlay */}
-      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} onMove={onMoveInfo} />
+      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} onMove={onMoveInfo} mapUrl={getStampMap() !== 'off' ? miniMap.url : null} mapSide={getStampMap() === 'left' ? 'left' : 'right'} />
       
       {/* Location permission is required: the stamp is the whole point of the app */}
       {locationBlocked && !error && (
