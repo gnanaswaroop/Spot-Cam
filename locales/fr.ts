@@ -321,6 +321,7 @@ export const fr: Messages = {
   'settings.capture.top': 'En haut',
   'settings.capture.right': 'À droite',
   'settings.capture.left': 'À gauche',
+  'settings.capture.note': 'Le plus facile pour le pouce : en bas, ou en colonne sur le côté quand le texte de date et de lieu est en bas (le côté choisi pour le paysage). Le haut est le plus difficile à atteindre.',
   'settings.stamp.time': 'Date et heure sur la photo',
   'settings.stamp.place': 'Lieu sur la photo',
   'settings.stamp.map': 'Petite carte du lieu',

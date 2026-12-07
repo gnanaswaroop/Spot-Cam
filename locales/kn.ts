@@ -321,6 +321,7 @@ export const kn: Messages = {
   'settings.capture.top': 'ಮೇಲೆ',
   'settings.capture.right': 'ಬಲ',
   'settings.capture.left': 'ಎಡ',
+  'settings.capture.note': 'ಹೆಬ್ಬೆರಳಿಗೆ ಸುಲಭ: ಕೆಳಗೆ, ಅಥವಾ ದಿನಾಂಕ ಮತ್ತು ಸ್ಥಳದ ಪಠ್ಯ ಕೆಳಗಿದ್ದಾಗ ಬದಿಯ ಸಾಲಿನಲ್ಲಿ (ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್‌ಗೆ ಆರಿಸಿದ ಬದಿ). ಮೇಲ್ಭಾಗ ತಲುಪಲು ಅತ್ಯಂತ ಕಷ್ಟ.',
   'settings.stamp.time': 'ಫೋಟೋದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ',
   'settings.stamp.place': 'ಫೋಟೋದಲ್ಲಿ ಸ್ಥಳ',
   'settings.stamp.map': 'ಸ್ಥಳದ ಸಣ್ಣ ನಕ್ಷೆ',

@@ -321,6 +321,7 @@ export const ko: Messages = {
   'settings.capture.top': '위',
   'settings.capture.right': '오른쪽',
   'settings.capture.left': '왼쪽',
+  'settings.capture.note': '엄지로 누르기 가장 쉬운 곳은 아래쪽입니다. 날짜와 장소 글자가 아래에 있으면 가로 화면용으로 고른 쪽의 세로 줄로 옮겨집니다. 위쪽은 닿기 가장 어렵습니다.',
   'settings.stamp.time': '사진에 날짜와 시간',
   'settings.stamp.place': '사진에 위치',
   'settings.stamp.map': '장소의 작은 지도',

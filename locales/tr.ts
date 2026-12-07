@@ -321,6 +321,7 @@ export const tr: Messages = {
   'settings.capture.top': 'Üstte',
   'settings.capture.right': 'Sağda',
   'settings.capture.left': 'Solda',
+  'settings.capture.note': 'Başparmak için en kolayı: altta ya da tarih ve yer yazısı altta olduğunda yan tarafta bir sütunda (yatay için seçilen taraf). Üst kısma ulaşmak en zordur.',
   'settings.stamp.time': 'Fotoğrafta tarih ve saat',
   'settings.stamp.place': 'Fotoğrafta konum',
   'settings.stamp.map': 'Yerin küçük haritası',

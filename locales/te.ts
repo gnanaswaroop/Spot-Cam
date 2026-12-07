@@ -321,6 +321,7 @@ export const te: Messages = {
   'settings.capture.top': 'పైన',
   'settings.capture.right': 'కుడి',
   'settings.capture.left': 'ఎడమ',
+  'settings.capture.note': 'బొటనవేలికి సులభం: కింద, లేదా తేదీ మరియు ప్రదేశం వచనం కింద ఉన్నప్పుడు పక్క వరుసలో (ల్యాండ్‌స్కేప్ కోసం ఎంచుకున్న వైపు). పైభాగం అందుకోవడం కష్టం.',
   'settings.stamp.time': 'ఫోటోపై తేదీ, సమయం',
   'settings.stamp.place': 'ఫోటోపై ప్రదేశం',
   'settings.stamp.map': 'ప్రదేశం యొక్క చిన్న మ్యాప్',

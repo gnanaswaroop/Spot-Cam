@@ -321,6 +321,7 @@ export const es: Messages = {
   'settings.capture.top': 'Arriba',
   'settings.capture.right': 'Derecha',
   'settings.capture.left': 'Izquierda',
+  'settings.capture.note': 'Lo más cómodo para el pulgar: abajo, o en una columna lateral cuando el texto de fecha y lugar está abajo (el lado elegido para horizontal). Arriba es lo más difícil de alcanzar.',
   'settings.stamp.time': 'Fecha y hora en la foto',
   'settings.stamp.place': 'Lugar en la foto',
   'settings.stamp.map': 'Mapa pequeño del lugar',

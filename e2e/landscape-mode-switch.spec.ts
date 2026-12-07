@@ -89,8 +89,8 @@ test.describe('portrait', () => {
     expect(Math.abs(video.y - photo.y)).toBeLessThan(2); // side by side
   });
 
-  test('with the bar at the top (the band at the bottom), the switch sits just below the bar', async ({ page, context }) => {
-    await openCamera(page, context, { width: 390, height: 844 }, { infoDock: 'bottom' });
+  test('with the bar at the top (chosen, with the band at the bottom), the switch sits just below the bar', async ({ page, context }) => {
+    await openCamera(page, context, { width: 390, height: 844 }, { infoDock: 'bottom', capturePortrait: 'top' });
     const bar = (await page.getByTestId('control-bar').boundingBox())!;
     const box = (await group(page).boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);

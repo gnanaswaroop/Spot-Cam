@@ -323,6 +323,7 @@ export const ar: Messages = {
   'settings.capture.top': 'أعلى',
   'settings.capture.right': 'يمين',
   'settings.capture.left': 'يسار',
+  'settings.capture.note': 'الأسهل للإبهام: في الأسفل، أو في عمود جانبي عندما يكون نص التاريخ والمكان في الأسفل (الجانب المختار للوضع الأفقي). الأعلى هو الأصعب وصولًا.',
   'settings.stamp.time': 'التاريخ والوقت على الصورة',
   'settings.stamp.place': 'المكان على الصورة',
   'settings.stamp.map': 'خريطة صغيرة للمكان',

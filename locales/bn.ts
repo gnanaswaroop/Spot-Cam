@@ -321,6 +321,7 @@ export const bn: Messages = {
   'settings.capture.top': 'উপরে',
   'settings.capture.right': 'ডানে',
   'settings.capture.left': 'বাঁয়ে',
+  'settings.capture.note': 'বুড়ো আঙুলের জন্য সবচেয়ে সহজ: নিচে, অথবা তারিখ ও জায়গার লেখা নিচে থাকলে পাশের সারিতে (আড়াআড়ি মোডের জন্য বেছে নেওয়া পাশ)। উপরে পৌঁছানো সবচেয়ে কঠিন।',
   'settings.stamp.time': 'ছবিতে তারিখ ও সময়',
   'settings.stamp.place': 'ছবিতে স্থান',
   'settings.stamp.map': 'জায়গার ছোট মানচিত্র',

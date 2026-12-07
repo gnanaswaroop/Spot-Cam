@@ -418,6 +418,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
               </label>
             ))}
           </fieldset>
+          <p className="pt-2 text-sm text-gray-400">{t('settings.capture.note')}</p>
         </Section>
 
         <Section id="stamp-heading" title={t('settings.stamp.heading')}>

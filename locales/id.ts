@@ -321,6 +321,7 @@ export const id: Messages = {
   'settings.capture.top': 'Atas',
   'settings.capture.right': 'Kanan',
   'settings.capture.left': 'Kiri',
+  'settings.capture.note': 'Paling mudah dijangkau ibu jari: di bagian bawah, atau di kolom samping saat teks tanggal dan tempat berada di bawah (sisi yang dipilih untuk lanskap). Bagian atas paling sulit dijangkau.',
   'settings.stamp.time': 'Tanggal dan waktu di foto',
   'settings.stamp.place': 'Lokasi di foto',
   'settings.stamp.map': 'Peta kecil lokasi',

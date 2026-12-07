@@ -321,6 +321,7 @@ export const ur: Messages = {
   'settings.capture.top': 'اوپر',
   'settings.capture.right': 'دائیں',
   'settings.capture.left': 'بائیں',
+  'settings.capture.note': 'انگوٹھے کے لیے سب سے آسان: نیچے، یا جب تاریخ اور جگہ کی تحریر نیچے ہو تو سائیڈ کے کالم میں (لینڈ اسکیپ کے لیے چنا گیا رخ)۔ اوپر پہنچنا سب سے مشکل ہے۔',
   'settings.stamp.time': 'تصویر پر تاریخ اور وقت',
   'settings.stamp.place': 'تصویر پر مقام',
   'settings.stamp.map': 'جگہ کا چھوٹا نقشہ',

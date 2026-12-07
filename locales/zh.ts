@@ -321,6 +321,7 @@ export const zh: Messages = {
   'settings.capture.top': '顶部',
   'settings.capture.right': '右侧',
   'settings.capture.left': '左侧',
+  'settings.capture.note': '拇指最容易够到的位置：底部；当日期和地点文字在底部时，则在侧边竖排（侧边与横屏所选一致）。顶部最难够到。',
   'settings.stamp.time': '照片上显示日期和时间',
   'settings.stamp.place': '照片上显示地点',
   'settings.stamp.map': '地点小地图',

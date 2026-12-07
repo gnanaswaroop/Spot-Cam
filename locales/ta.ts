@@ -321,6 +321,7 @@ export const ta: Messages = {
   'settings.capture.top': 'மேலே',
   'settings.capture.right': 'வலது',
   'settings.capture.left': 'இடது',
+  'settings.capture.note': 'கட்டை விரலுக்கு எளிது: கீழே, அல்லது தேதி மற்றும் இடம் எழுத்து கீழே இருக்கும்போது பக்கவாட்டு வரிசையில் (படுக்கை நிலைக்குத் தேர்ந்த பக்கம்). மேல்பகுதி எட்டுவது மிகவும் கடினம்.',
   'settings.stamp.time': 'படத்தில் தேதியும் நேரமும்',
   'settings.stamp.place': 'படத்தில் இடம்',
   'settings.stamp.map': 'இடத்தின் சிறிய வரைபடம்',

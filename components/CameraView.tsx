@@ -63,15 +63,19 @@ const HOLD_TO_MOVE_MS = 450;
 const HOLD_SLOP_PX = 10;
 
 /** The classes that put the info band in one of the six spots; `leftBar` says the capture bar is on the left in landscape. */
-const bandPlace = (dock: InfoDock, leftBar: boolean): string => {
+const bandPlace = (dock: InfoDock, leftBar: boolean, portraitBar: 'left' | 'right' | null, withMap: boolean): string => {
+  // A corner band is narrow, unless it carries the map (it needs room) - then as wide as the capture column allows.
+  const cornerWidth = portraitBar ? 'max-w-[calc(100%-6.5rem)]' : withMap ? 'max-w-[85%]' : 'max-w-[62%]';
   const vertical = dock.startsWith('top') ? 'top-0 bottom-auto' : 'bottom-0 top-auto';
   // The Home and Settings buttons sit in the band's top corners, so the text starts below them in a corner.
-  if (dock.endsWith('left')) return `${vertical} left-0 right-auto max-w-[62%] pt-14 text-left short:left-0 short:right-auto short:pt-2`;
-  if (dock.endsWith('right')) return `${vertical} right-0 left-auto max-w-[62%] pt-14 text-right short:right-0 short:left-auto short:pt-2`;
-  return leftBar ? `${vertical} left-0 right-0 text-center short:left-24 short:right-0` : `${vertical} left-0 right-0 text-center short:left-0 short:right-24`;
+  if (dock.endsWith('left')) return `${vertical} left-0 right-auto ${cornerWidth} pt-14 text-left short:left-0 short:right-auto short:pt-2`;
+  if (dock.endsWith('right')) return `${vertical} right-0 left-auto ${cornerWidth} pt-14 text-right short:right-0 short:left-auto short:pt-2`;
+  // In the middle the band stops short of the capture column (always there in landscape; in portrait only with the band at the bottom).
+  const portraitInset = portraitBar === 'left' ? 'left-24 right-0' : portraitBar === 'right' ? 'left-0 right-24' : 'left-0 right-0';
+  return leftBar ? `${vertical} ${portraitInset} text-center short:left-24 short:right-0` : `${vertical} ${portraitInset} text-center short:left-0 short:right-24`;
 };
 
-const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, onMove, mapUrl, mapSide }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; onMove: (dock: InfoDock) => void; mapUrl: string | null; mapSide: 'left' | 'right' }) => {
+const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, portraitBar, onMove, mapUrl, mapSide }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; portraitBar: 'left' | 'right' | null; onMove: (dock: InfoDock) => void; mapUrl: string | null; mapSide: 'left' | 'right' }) => {
   const { t } = useT();
   // With a small map the text sits at the other end of the band, as in the saved picture.
   const withMap = Boolean(mapUrl);
@@ -120,7 +124,7 @@ const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, on
       onPointerUp={onPointerUp}
       onPointerCancel={endPress}
       onContextMenu={e => e.preventDefault()}
-      className={`absolute px-3 py-2 text-white text-sm font-semibold bg-black/60 select-none short:py-1 short:pl-12 short:text-xs short:leading-tight ${bandPlace(dock, leftBar).replace('text-center', centreAlign)} ${withMap ? 'pt-12 short:pt-1 short:pl-28 short:pr-12' : ''} ${offset ? 'ring-2 ring-white/70 opacity-80' : ''}`}
+      className={`absolute px-3 py-2 text-white text-sm font-semibold bg-black/60 select-none short:py-1 short:pl-12 short:text-xs short:leading-tight ${bandPlace(dock, leftBar, portraitBar, withMap).replace('text-center', centreAlign)} ${withMap ? 'pt-12 short:pt-1 short:pl-28 short:pr-12' : ''} ${offset ? 'ring-2 ring-white/70 opacity-80' : ''}`}
       style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)', transform: offset ? `translate(${offset.x}px, ${offset.y}px)` : undefined }}>
         {/* Brand badge: lives inside the existing band so it costs no vertical space. Tap to go home. */}
         <button onClick={onHome} className="absolute left-2 top-2 flex flex-col items-center gap-0.5 rounded-xl bg-white/10 p-1 hover:bg-white/20 min-[390px]:flex-row min-[390px]:gap-1.5 min-[390px]:rounded-full min-[390px]:pe-2.5" aria-label={t('camera.home')}>
@@ -246,6 +250,8 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
     setInfoDockState(dock);
   };
   const sides = captureBarSides(infoDock, { portrait: capturePortrait, landscape: captureLandscape });
+  // With the band across the bottom the capture controls stand in an upright column at the side, in portrait too.
+  const upright = sides.portrait === 'side';
   const [mode, setMode] = useState<'photo' | 'video'>('photo');
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -614,7 +620,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       )}
 
       {/* Live data overlay */}
-      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} onMove={onMoveInfo} mapUrl={getStampMap() !== 'off' ? miniMap.url : null} mapSide={getStampMap() === 'left' ? 'left' : 'right'} />
+      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} portraitBar={upright ? sides.landscape : null} onMove={onMoveInfo} mapUrl={getStampMap() !== 'off' ? miniMap.url : null} mapSide={getStampMap() === 'left' ? 'left' : 'right'} />
       
       {/* Location permission is required: the stamp is the whole point of the app */}
       {locationBlocked && !error && (
@@ -638,7 +644,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       
       {/* Zoom control slider */}
       {zoomCapabilities && (
-        <div className={`absolute left-0 right-0 px-6 z-10 short:right-24 short:px-3 ${videoEnabled ? 'bottom-44 short:bottom-14' : 'bottom-32 short:bottom-2'}`}>
+        <div className={`absolute px-6 z-10 short:px-3 ${upright ? (sides.landscape === 'left' ? 'left-24 right-0' : 'left-0 right-24') : 'left-0 right-0'} ${sides.landscape === 'left' ? 'short:left-24 short:right-0' : 'short:left-0 short:right-24'} ${videoEnabled ? 'bottom-44 short:bottom-14' : 'bottom-32 short:bottom-2'}`}>
             <div className="bg-black/60 rounded-full p-1 flex items-center space-x-2">
                 <button type="button" onClick={() => nudgeZoom(-1)} disabled={currentZoom <= zoomCapabilities.min} className="h-11 w-11 shrink-0 rounded-full text-xl font-bold text-white hover:bg-white/20 disabled:opacity-40" aria-label={t('camera.zoomOut')}>-</button>
                 <label htmlFor="zoom-slider" className="text-white text-xs font-mono">{t('camera.zoom')}</label>
@@ -662,7 +668,9 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       {recordNote && <p role="status" className="absolute bottom-[10.25rem] z-10 mx-4 rounded bg-black/70 p-1 text-center text-xs text-amber-300 short:bottom-auto short:right-28 short:top-24">{recordNote}</p>}
 
       {/* Bottom control bar */}
-      <div data-testid="control-bar" className={`absolute left-0 right-0 h-28 bg-gray-950/85 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${sides.portrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${sides.landscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
+      <div data-testid="control-bar" className={upright
+        ? `absolute top-0 bottom-0 w-24 bg-gray-950/85 flex flex-col items-center justify-around border-white/10 ${sides.landscape === 'left' ? 'left-0 right-auto border-r' : 'left-auto right-0 border-l'}`
+        : `absolute left-0 right-0 h-28 bg-gray-950/85 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${sides.portrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${sides.landscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
         {lastPhotoUrl ? (
           <button onClick={onSwitchView} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-white bg-gray-700 transition hover:opacity-90" aria-label={t('camera.openGallery')} data-testid="last-photo">
             <img src={lastPhotoUrl} alt="" className="h-full w-full object-cover" />
@@ -675,19 +683,19 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
         {/* What the shutter does (Photo or Video), or while recording the running time. In portrait it floats just outside the bar, on
             the picture side; in landscape it is one of the bar's own controls, stacked above the capture button with icons for text. */}
         {videoEnabled && (
-          <div className={`pointer-events-none absolute left-0 right-0 z-10 flex justify-center short:pointer-events-auto short:static short:block ${sides.portrait === 'top' ? 'top-full mt-1' : 'bottom-full mb-1'}`}>
+          <div className={upright ? 'z-10 block' : `pointer-events-none absolute left-0 right-0 z-10 flex justify-center short:pointer-events-auto short:static short:block ${sides.portrait === 'top' ? 'top-full mt-1' : 'bottom-full mb-1'}`}>
             {recording ? (
-              <p role="timer" data-testid="recording-timer" className="pointer-events-auto flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white short:flex-col short:gap-1 short:rounded-xl short:px-2 short:text-xs">
+              <p role="timer" data-testid="recording-timer" className={`pointer-events-auto flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white ${upright ? 'flex-col !gap-1 !rounded-xl !px-2 text-xs' : 'short:flex-col short:gap-1 short:rounded-xl short:px-2 short:text-xs'}`}>
                 <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
                 <span className="sr-only">{t('camera.recordingSr')}</span>
                 {formatDuration(elapsedMs)} / {formatDuration(getVideoMaxMinutes() * 60_000)}
               </p>
             ) : (
-              <div role="group" aria-label={t('camera.mode')} className="pointer-events-auto flex rounded-full bg-black/60 p-0.5 text-sm font-semibold text-white short:flex-col short:gap-1">
+              <div role="group" aria-label={t('camera.mode')} className={`pointer-events-auto flex rounded-full bg-black/60 p-0.5 text-sm font-semibold text-white ${upright ? 'flex-col gap-1' : 'short:flex-col short:gap-1'}`}>
                 {([['photo', t('common.photo'), CameraIcon], ['video', t('common.video'), VideoIcon]] as const).map(([m, label, Icon]) => (
-                  <button key={m} type="button" aria-label={label} aria-pressed={mode === m} onClick={() => setMode(m)} className={`flex min-h-9 items-center justify-center rounded-full px-4 short:h-11 short:w-11 short:min-h-0 short:px-0 ${mode === m ? 'bg-white text-gray-900' : 'hover:bg-white/20'}`}>
-                    <span className="short:hidden">{label}</span>
-                    <Icon className="hidden h-6 w-6 short:block" />
+                  <button key={m} type="button" aria-label={label} aria-pressed={mode === m} onClick={() => setMode(m)} className={`flex items-center justify-center rounded-full ${upright ? 'h-11 w-11' : 'min-h-9 px-4 short:h-11 short:w-11 short:min-h-0 short:px-0'} ${mode === m ? 'bg-white text-gray-900' : 'hover:bg-white/20'}`}>
+                    <span className={upright ? 'hidden' : 'short:hidden'}>{label}</span>
+                    <Icon className={upright ? 'block h-6 w-6' : 'hidden h-6 w-6 short:block'} />
                   </button>
                 ))}
               </div>

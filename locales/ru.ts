@@ -323,6 +323,7 @@ export const ru: Messages = {
   'settings.capture.top': 'Вверху',
   'settings.capture.right': 'Справа',
   'settings.capture.left': 'Слева',
+  'settings.capture.note': 'Удобнее всего для большого пальца: внизу или в столбце сбоку, когда текст с датой и местом внизу (сторона, выбранная для альбомной ориентации). Верх — самое неудобное место.',
   'settings.stamp.time': 'Дата и время на фото',
   'settings.stamp.place': 'Место на фото',
   'settings.stamp.map': 'Маленькая карта места',

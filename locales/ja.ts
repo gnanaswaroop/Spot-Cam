@@ -321,6 +321,7 @@ export const ja: Messages = {
   'settings.capture.top': '上',
   'settings.capture.right': '右',
   'settings.capture.left': '左',
+  'settings.capture.note': '親指でいちばん押しやすいのは、下側です。日付と場所の文字が下にあるときは、横向き用に選んだ側の縦の列になります。上側は最も届きにくい位置です。',
   'settings.stamp.time': '写真に日時を表示',
   'settings.stamp.place': '写真に場所を表示',
   'settings.stamp.map': '場所の小さな地図',

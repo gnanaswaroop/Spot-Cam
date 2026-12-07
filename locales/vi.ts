@@ -321,6 +321,7 @@ export const vi: Messages = {
   'settings.capture.top': 'Trên',
   'settings.capture.right': 'Phải',
   'settings.capture.left': 'Trái',
+  'settings.capture.note': 'Dễ nhất cho ngón cái: ở dưới, hoặc thành một cột bên cạnh khi dòng chữ ngày và nơi chụp nằm ở dưới (bên đã chọn cho chế độ ngang). Phía trên là khó với tới nhất.',
   'settings.stamp.time': 'Ngày giờ trên ảnh',
   'settings.stamp.place': 'Địa điểm trên ảnh',
   'settings.stamp.map': 'Bản đồ nhỏ của địa điểm',

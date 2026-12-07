@@ -321,6 +321,7 @@ export const mr: Messages = {
   'settings.capture.top': 'वर',
   'settings.capture.right': 'उजवीकडे',
   'settings.capture.left': 'डावीकडे',
+  'settings.capture.note': 'अंगठ्यासाठी सर्वात सोपे: खाली, किंवा तारीख व ठिकाणाचा मजकूर खाली असताना बाजूच्या स्तंभात (आडव्या मोडसाठी निवडलेली बाजू). वरचा भाग पोहोचायला सर्वात कठीण.',
   'settings.stamp.time': 'फोटोवर तारीख आणि वेळ',
   'settings.stamp.place': 'फोटोवर ठिकाण',
   'settings.stamp.map': 'ठिकाणाचा छोटा नकाशा',

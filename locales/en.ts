@@ -336,6 +336,7 @@ export const en = {
   'settings.capture.top': 'Top',
   'settings.capture.right': 'Right',
   'settings.capture.left': 'Left',
+  'settings.capture.note': 'Easiest for your thumb: along the bottom, or in a column at the side when the date and place text is at the bottom (the side chosen for landscape). The top is the hardest to reach.',
   'settings.stamp.time': 'Date and time on the picture',
   'settings.stamp.place': 'Place on the picture',
   'settings.stamp.map': 'Small map of the place',

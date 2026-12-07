@@ -321,6 +321,7 @@ export const hi: Messages = {
   'settings.capture.top': 'ऊपर',
   'settings.capture.right': 'दाएँ',
   'settings.capture.left': 'बाएँ',
+  'settings.capture.note': 'अंगूठे के लिए सबसे आसान: नीचे, या तारीख और जगह का लिखा नीचे होने पर बगल के कॉलम में (लैंडस्केप के लिए चुनी गई तरफ़)। ऊपर पहुँचना सबसे मुश्किल है।',
   'settings.stamp.time': 'फ़ोटो पर तारीख और समय',
   'settings.stamp.place': 'फ़ोटो पर जगह',
   'settings.stamp.map': 'जगह का छोटा नक्शा',

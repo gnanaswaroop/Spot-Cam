@@ -321,6 +321,7 @@ export const de: Messages = {
   'settings.capture.top': 'Oben',
   'settings.capture.right': 'Rechts',
   'settings.capture.left': 'Links',
+  'settings.capture.note': 'Am bequemsten für den Daumen: unten, oder in einer Spalte an der Seite, wenn der Text mit Datum und Ort unten steht (die für Querformat gewählte Seite). Oben ist am schwersten zu erreichen.',
   'settings.stamp.time': 'Datum und Uhrzeit auf dem Bild',
   'settings.stamp.place': 'Ort auf dem Bild',
   'settings.stamp.map': 'Kleine Karte des Ortes',
