@@ -33,6 +33,7 @@ interface StoredSettings {
   stampTime?: boolean;
   /** false when the place (coordinates and address) is not written on the picture. Missing means it is. */
   stampPlace?: boolean;
+  stampMap?: 'left' | 'off';
   /** Where the stamp text goes. Missing means the top. */
   stampPosition?: StampPosition;
   cacheRadiusM?: number;
@@ -211,6 +212,23 @@ export function setStampPlace(on: boolean) {
   const settings = readStored();
   if (on) delete settings.stampPlace;
   else settings.stampPlace = false;
+  writeStored(settings);
+}
+
+/** Where the small map of the place goes in the stamp band: at the right end (the default, text on the left), the left end, or off. */
+export type StampMapSide = 'right' | 'left' | 'off';
+
+export const STAMP_MAP_SIDES: readonly StampMapSide[] = ['right', 'left', 'off'];
+
+export function getStampMap(): StampMapSide {
+  const stored = readStored().stampMap;
+  return stored === 'left' || stored === 'off' ? stored : 'right';
+}
+
+export function setStampMap(side: StampMapSide) {
+  const settings = readStored();
+  if (side === 'right') delete settings.stampMap;
+  else settings.stampMap = side;
   writeStored(settings);
 }
 

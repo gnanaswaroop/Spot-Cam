@@ -31,7 +31,7 @@ test.describe('capture bar position', () => {
     expect(Math.round(l.x + l.width)).toBeCloseTo(landscape.width, -1);
   });
 
-  test('moves to the top in portrait when chosen in Settings (the band is moved to the bottom first)', async ({ page, context }) => {
+  test('moves to the top in portrait only when chosen in Settings (with the band at the bottom)', async ({ page, context }) => {
     await skipIfNoCameraFrames(page);
     await setUpGrantedCamera(page, context);
     await chooseInSettings(page, 'Top');

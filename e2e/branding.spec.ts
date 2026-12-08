@@ -138,15 +138,22 @@ test.describe('branding', () => {
 
 test.describe('the name on the camera page', () => {
   for (const width of [360, 430]) {
-    test(`shows the SpotCam name next to the icon on a ${width}px wide phone, inside the top band`, async ({ page, context }) => {
+    test(`shows the SpotCam name next to the icon on a ${width}px wide phone, in the top-left corner, clear of the date and place text`, async ({ page, context }) => {
       await page.setViewportSize({ width, height: 800 });
       await setUpGrantedCamera(page, context);
       await page.goto(`${SITE}/cam`);
-      const badge = page.getByRole('button', { name: 'SpotCam home' });
+      const badge = page.getByTestId('brand-badge');
       await expect(badge.getByText('SpotCam', { exact: true })).toBeVisible();
-      const band = await page.getByTestId('stamp-overlay').boundingBox();
-      const box = await badge.boundingBox();
-      expect(box!.y + box!.height).toBeLessThanOrEqual(band!.y + band!.height); // the name does not make the band taller
+      const box = (await badge.boundingBox())!;
+      expect(box.x).toBeLessThan(16);
+      expect(box.y).toBeLessThan(16);
+      // The text it could cover: the date and place lines, wherever the band is docked.
+      const lines = await page.getByTestId('stamp-overlay').locator('p').evaluateAll(ps => ps.map(p => {
+        const r = p.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      }));
+      const overlap = (a: typeof box, b: typeof box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      for (const line of lines) expect(overlap(box, line)).toBe(false);
     });
   }
 });

@@ -31,6 +31,10 @@ import {
   setStampTime,
   getStampPlace,
   setStampPlace,
+  getStampMap,
+  setStampMap,
+  STAMP_MAP_SIDES,
+  type StampMapSide,
   getVideoEnabled,
   getVideoMaxMinutes,
   isCacheRadiusCustomised,
@@ -182,6 +186,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
   // What is written on the picture: the date and time, and the place. Both go in the share message whatever is chosen here.
   const [stampTimeOn, setStampTimeOn] = useState(getStampTime);
   const [stampPlaceOn, setStampPlaceOn] = useState(getStampPlace);
+  const [stampMapSide, setStampMapSide] = useState<StampMapSide>(getStampMap);
+  const chooseStampMap = (side: StampMapSide) => {
+    setStampMap(side);
+    setStampMapSide(side);
+  };
   const chooseStampTime = (on: boolean) => {
     setStampTime(on);
     setStampTimeOn(on);
@@ -409,6 +418,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
               </label>
             ))}
           </fieldset>
+          <p className="pt-2 text-sm text-gray-400">{t('settings.capture.note')}</p>
         </Section>
 
         <Section id="stamp-heading" title={t('settings.stamp.heading')}>
@@ -445,6 +455,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
                 className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
               <span>{t('settings.stamp.place')}</span>
+            </label>
+            <label className="flex min-h-11 flex-wrap items-center gap-3 text-base">
+              <span>{t('settings.stamp.map')}</span>
+              <select
+                value={stampMapSide}
+                onChange={e => chooseStampMap(e.target.value as StampMapSide)}
+                className="min-h-11 rounded-lg border border-gray-600 bg-gray-800 px-3 text-base text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                {STAMP_MAP_SIDES.map(side => (
+                  <option key={side} value={side}>
+                    {t(side === 'right' ? 'settings.stamp.map.right' : side === 'left' ? 'settings.stamp.map.left' : 'settings.stamp.map.off')}
+                  </option>
+                ))}
+              </select>
             </label>
             <p className="text-sm text-gray-400">{t('settings.stamp.shareNote')}</p>
           </div>
@@ -590,6 +614,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
             <li>{t('settings.gestures.swipe')}</li>
             <li>{t('settings.gestures.pinch')}</li>
             <li>{t('settings.gestures.drag')}</li>
+            <li>{t('settings.gestures.space')}</li>
             <li>{t('settings.gestures.viewerKeys')}</li>
           </ul>
         </Section>
