@@ -68,11 +68,13 @@ const bandPlace = (dock: InfoDock, leftBar: boolean, portraitBar: 'left' | 'righ
   const cornerWidth = portraitBar ? 'max-w-[calc(100%-6.5rem)]' : withMap ? 'max-w-[85%]' : 'max-w-[62%]';
   const vertical = dock.startsWith('top') ? 'top-0 bottom-auto' : 'bottom-0 top-auto';
   // The Home and Settings buttons sit in the band's top corners, so the text starts below them in a corner.
-  if (dock.endsWith('left')) return `${vertical} left-0 right-auto ${cornerWidth} pt-14 text-left short:left-0 short:right-auto short:pt-2`;
-  if (dock.endsWith('right')) return `${vertical} right-0 left-auto ${cornerWidth} pt-14 text-right short:right-0 short:left-auto short:pt-2`;
+  if (dock.endsWith('left')) return `${vertical} left-0 right-auto ${cornerWidth} pt-14 text-left short:left-0 short:right-auto short:pt-12`;
+  if (dock.endsWith('right')) return `${vertical} right-0 left-auto ${cornerWidth} pt-14 text-right short:right-0 short:left-auto short:pt-12`;
   // In the middle the band stops short of the capture column (always there in landscape; in portrait only with the band at the bottom).
   const portraitInset = portraitBar === 'left' ? 'left-24 right-0' : portraitBar === 'right' ? 'left-0 right-24' : 'left-0 right-0';
-  return leftBar ? `${vertical} ${portraitInset} text-center short:left-24 short:right-0` : `${vertical} ${portraitInset} text-center short:left-0 short:right-24`;
+  // In portrait, a band at the top starts its text below the SpotCam badge in the top-left corner (landscape text is narrower and centred, so it keeps its space).
+  const topClear = dock === 'top' ? ' pt-12 short:pt-1' : '';
+  return leftBar ? `${vertical} ${portraitInset} text-center short:left-24 short:right-0${topClear}` : `${vertical} ${portraitInset} text-center short:left-0 short:right-24${topClear}`;
 };
 
 const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, portraitBar, onMove, mapUrl, mapSide }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; portraitBar: 'left' | 'right' | null; onMove: (dock: InfoDock) => void; mapUrl: string | null; mapSide: 'left' | 'right' }) => {
@@ -126,11 +128,6 @@ const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, on
       onContextMenu={e => e.preventDefault()}
       className={`absolute px-3 py-2 text-white text-sm font-semibold bg-black/60 select-none short:py-1 short:pl-12 short:text-xs short:leading-tight ${bandPlace(dock, leftBar, portraitBar, withMap).replace('text-center', centreAlign)} ${withMap ? 'pt-12 short:pt-1 short:pl-28 short:pr-12' : ''} ${offset ? 'ring-2 ring-white/70 opacity-80' : ''}`}
       style={{ fontFamily: FONT_FAMILY_OVERLAY, textShadow: '0 1px 3px rgba(0,0,0,0.9)', transform: offset ? `translate(${offset.x}px, ${offset.y}px)` : undefined }}>
-        {/* Brand badge: lives inside the existing band so it costs no vertical space. Tap to go home. */}
-        <button onClick={onHome} className="absolute left-2 top-2 flex flex-col items-center gap-0.5 rounded-xl bg-white/10 p-1 hover:bg-white/20 min-[390px]:flex-row min-[390px]:gap-1.5 min-[390px]:rounded-full min-[390px]:pe-2.5" aria-label={t('camera.home')}>
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6 rounded-[22%]" />
-            <span className="text-[9px] font-semibold leading-none tracking-tight min-[390px]:text-xs">SpotCam</span>
-        </button>
         <button onClick={onOpenSettings} className="absolute right-2 top-2 rounded-full bg-white/10 p-1.5 hover:bg-white/20" aria-label={t('camera.settings')}>
             <SettingsIcon className="h-5 w-5" />
         </button>
@@ -620,6 +617,14 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
       )}
 
       {/* Live data overlay */}
+      {/* Brand badge: fixed in the top-left corner, outside the date and place band, so it never sits on the text.
+          Translucent, and not drawn at the moment a photo is taken. Tap to go home. */}
+      {!isFlashing && (
+        <button onClick={onHome} data-testid="brand-badge" className="absolute left-2 top-2 z-30 flex items-center gap-1 rounded-full bg-black/40 py-1 pe-2.5 ps-1 text-white opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100" aria-label={t('camera.home')}>
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6 rounded-[22%]" />
+          <span className="text-xs font-semibold leading-none tracking-tight">SpotCam</span>
+        </button>
+      )}
       <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} portraitBar={upright ? sides.landscape : null} onMove={onMoveInfo} mapUrl={getStampMap() !== 'off' ? miniMap.url : null} mapSide={getStampMap() === 'left' ? 'left' : 'right'} />
       
       {/* Location permission is required: the stamp is the whole point of the app */}

@@ -190,14 +190,18 @@ for (const [name, size] of [
           const text = (await page.getByTestId('stamp-overlay').locator('p').first().boundingBox())!;
           if (side === 'right') expect(box.x).toBeGreaterThanOrEqual(text.x);
           else expect(box.x + box.width).toBeLessThanOrEqual(text.x + text.width + 1);
-          // Not under the Home or Settings buttons in the band.
-          for (const label of ['Home', 'Settings']) {
-            const button = await page.getByTestId('stamp-overlay').getByRole('button', { name: new RegExp(label, 'i') }).boundingBox();
-            if (!button) continue;
-            expect(overlap(box, button), `map under ${label} button`).toBe(false);
+          // Not under the SpotCam badge (top-left, outside the band) or the Settings button in the band.
+          const controls = [
+            ['SpotCam badge', page.getByTestId('brand-badge')],
+            ['Settings', page.getByTestId('stamp-overlay').getByRole('button', { name: /Settings/i })],
+          ] as const;
+          for (const [label, control] of controls) {
+            if ((await control.count()) === 0) continue;
+            const button = (await control.boundingBox())!;
+            expect(overlap(box, button), `map under ${label}`).toBe(false);
             for (const line of await page.getByTestId('stamp-overlay').locator('p').all()) {
               const lineBox = await line.boundingBox();
-              if (lineBox) expect(overlap(lineBox, button), `text under ${label} button`).toBe(false);
+              if (lineBox) expect(overlap(lineBox, button), `text under ${label}`).toBe(false);
             }
           }
         });
