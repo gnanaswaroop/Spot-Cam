@@ -674,7 +674,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
 
       {/* Bottom control bar */}
       <div data-testid="control-bar" className={upright
-        ? `absolute top-0 bottom-0 w-24 bg-black/60 flex flex-col items-center justify-between py-6 border-white/10 ${sides.landscape === 'left' ? 'left-0 right-auto border-r' : 'left-auto right-0 border-l'}`
+        ? `absolute top-0 bottom-0 w-24 bg-black/60 flex flex-col items-center py-6 gap-3 border-white/10 ${sides.landscape === 'left' ? 'left-0 right-auto border-r' : 'left-auto right-0 border-l'}`
         : `absolute left-0 right-0 h-28 bg-black/60 flex items-center justify-around short:h-auto short:w-24 short:flex-col short:top-0 short:bottom-0 ${sides.portrait === 'top' ? 'top-0 bottom-auto border-b border-white/10 short:border-b-0' : 'bottom-0 top-auto border-t border-white/10 short:border-t-0'} ${sides.landscape === 'left' ? 'short:left-0 short:right-auto short:border-r short:border-l-0' : 'short:left-auto short:right-0 short:border-l short:border-r-0'}`}>
         {lastPhotoUrl ? (
           <button onClick={onSwitchView} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-white bg-gray-700 transition hover:opacity-90" aria-label={t('camera.openGallery')} data-testid="last-photo">
@@ -688,7 +688,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
         {/* What the shutter does (Photo or Video), or while recording the running time. In portrait it floats just outside the bar, on
             the picture side; in landscape it is one of the bar's own controls, stacked above the capture button with icons for text. */}
         {videoEnabled && (
-          <div className={upright ? 'z-10 block' : `pointer-events-none absolute left-0 right-0 z-10 flex justify-center short:pointer-events-auto short:static short:block ${sides.portrait === 'top' ? 'top-full mt-1' : 'bottom-full mb-1'}`}>
+          <div className={upright ? 'z-10 block mt-auto' : `pointer-events-none absolute left-0 right-0 z-10 flex justify-center short:pointer-events-auto short:static short:block ${sides.portrait === 'top' ? 'top-full mt-1' : 'bottom-full mb-1'}`}>
             {recording ? (
               <p role="timer" data-testid="recording-timer" className={`pointer-events-auto flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white ${upright ? 'flex-col !gap-1 !rounded-xl !px-2 text-xs' : 'short:flex-col short:gap-1 short:rounded-xl short:px-2 short:text-xs'}`}>
                 <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
@@ -708,11 +708,11 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
           </div>
         )}
         {mode === 'video' ? (
-          <button onClick={recording ? stopVideo : startVideo} disabled={!canCapture && !recording} className="disabled:opacity-40 disabled:cursor-not-allowed w-20 h-20 rounded-full border-4 border-white bg-transparent flex items-center justify-center group" aria-label={recording ? t('camera.stop') : t('camera.record')}>
+          <button onClick={recording ? stopVideo : startVideo} disabled={!canCapture && !recording} className={`disabled:opacity-40 disabled:cursor-not-allowed w-20 h-20 rounded-full border-4 border-white bg-transparent flex items-center justify-center group${upright ? ' mt-auto' : ''}`} aria-label={recording ? t('camera.stop') : t('camera.record')}>
               <div className={`bg-red-600 transition-all group-active:scale-95 ${recording ? 'h-8 w-8 rounded-md' : 'h-16 w-16 rounded-full'}`}></div>
           </button>
         ) : (
-          <button onClick={handleCapture} disabled={!canCapture} className="disabled:opacity-40 disabled:cursor-not-allowed w-20 h-20 rounded-full border-4 border-white bg-transparent flex items-center justify-center group" aria-label={t('camera.capture')}>
+          <button onClick={handleCapture} disabled={!canCapture} className={`disabled:opacity-40 disabled:cursor-not-allowed w-20 h-20 rounded-full border-4 border-white bg-transparent flex items-center justify-center group${upright && !videoEnabled ? ' mt-auto' : ''}`} aria-label={t('camera.capture')}>
               <div className="w-16 h-16 rounded-full bg-white group-hover:bg-blue-200 group-active:scale-95 transition"></div>
           </button>
         )}
