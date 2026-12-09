@@ -25,21 +25,19 @@ export function dockFromPoint(x: number, y: number, width: number, height: numbe
 }
 
 /**
- * Which edges the capture bar sits on, given where the band is, favouring where a thumb reaches. In portrait the bar is along the
- * bottom while the band is across the top; with the band across the bottom the bar becomes an upright column at the side (or goes
- * to the top if that was chosen). In landscape the bar is at the left or the right; a band in a corner on that side pushes it.
- * With no clash, the bar keeps the place chosen in Settings.
+ * Which edges the capture bar sits on. In portrait the bar takes the edge the band is not on: along the bottom while the band is
+ * across the top, and along the top while the band is across the bottom - or an upright column at the side when that is chosen in
+ * Settings. In landscape the bar is at the left or the right; a band in a corner on that side pushes it to the other side.
  */
 export function captureBarSides(
   dock: InfoDock,
-  chosen: { portrait: 'top' | 'bottom'; landscape: 'left' | 'right' },
+  chosen: { portrait: 'top' | 'side'; landscape: 'left' | 'right' },
 ): { portrait: 'top' | 'bottom' | 'side'; landscape: 'left' | 'right' } {
   const vertical = dock.startsWith('top') ? 'top' : 'bottom';
   const horizontal = dock.endsWith('left') ? 'left' : dock.endsWith('right') ? 'right' : 'centre';
-  // The bottom is where a thumb reaches, so that is the bar's place: a band across the top leaves it there. A band across the
-  // bottom pushes the bar to the side (an upright column, on the same side as in landscape), still under the thumb. The top is
-  // only used when it is chosen in Settings and the band is not there.
-  const portrait = vertical === 'top' ? 'bottom' : chosen.portrait === 'top' ? 'top' : 'side';
+  // A band across the top leaves the bar along the bottom. A band across the bottom moves the bar to the top, or to an upright
+  // column at the side when that is chosen in Settings (on the same side as in landscape, so the thumb reaches it).
+  const portrait = vertical === 'top' ? 'bottom' : chosen.portrait === 'side' ? 'side' : 'top';
   // A band in a corner clashes with the bar on that side in landscape. A band in the middle leaves the bar's chosen side free.
   let landscape = chosen.landscape;
   if (horizontal === 'left') landscape = 'right';
