@@ -311,7 +311,7 @@ export const zh: Messages = {
   'settings.gestures.doubleTap': '双击画面：拍照。在视频模式下，双击开始录制，再双击停止。',
   'settings.gestures.swipe': '在画面上从右向左滑动切换到视频，从左向右滑动切换回照片。',
   'settings.gestures.pinch': '用两指捏合画面可缩放相机。',
-  'settings.gestures.drag': '长按日期和地点的条幅，拖到顶部、底部或角落。条幅落在哪里，拍摄按钮就会避开。',
+  'settings.gestures.drag': '按住日期和地点条，然后拖动。竖屏可放在顶部、底部或角落；横屏只能放在顶部或底部。拍照按钮会让开。',
   'settings.gestures.viewerKeys': '在查看器中：+ 和 − 缩放，0 重置缩放，方向键切换照片。',
   'settings.gestures.space': '在相机中按空格键即可拍照，或开始和停止录像。',
   'settings.capture.heading': '拍摄按钮',

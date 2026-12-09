@@ -311,7 +311,7 @@ export const ko: Messages = {
   'settings.gestures.doubleTap': '사진을 두 번 탭하면 사진을 찍습니다. 동영상 모드에서는 두 번 탭해서 녹화를 시작하고, 다시 두 번 탭해서 멈춥니다.',
   'settings.gestures.swipe': '사진 위에서 오른쪽에서 왼쪽으로 밀면 동영상, 왼쪽에서 오른쪽으로 밀면 사진으로 돌아갑니다.',
   'settings.gestures.pinch': '두 손가락으로 화면을 꼬집으면 카메라가 확대·축소됩니다.',
-  'settings.gestures.drag': '날짜와 위치 띠를 길게 누른 뒤 위, 아래 또는 모서리로 끌어다 놓으세요. 촬영 버튼이 자리를 비켜 줍니다.',
+  'settings.gestures.drag': '날짜와 장소 띠를 누른 채 끌어 옮기세요. 세로에서는 위, 아래, 모서리에 둘 수 있고, 가로에서는 위나 아래만 가능합니다. 촬영 버튼은 비켜납니다.',
   'settings.gestures.viewerKeys': '뷰어에서: + 와 − 로 확대·축소하고, 0 으로 초기화하며, 화살표 키로 사진을 넘깁니다.',
   'settings.gestures.space': '카메라에서 스페이스 바를 누르면 사진을 찍거나 동영상을 시작하고 멈춥니다.',
   'settings.capture.heading': '촬영 버튼',

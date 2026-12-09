@@ -311,7 +311,7 @@ export const es: Messages = {
   'settings.gestures.doubleTap': 'Toca dos veces la imagen: hace una foto. En modo Vídeo, toca dos veces para empezar a grabar y otra vez para parar.',
   'settings.gestures.swipe': 'Desliza de derecha a izquierda sobre la imagen para cambiar a Vídeo; de izquierda a derecha para volver a Foto.',
   'settings.gestures.pinch': 'Pellizca la imagen con dos dedos para hacer zoom en la cámara.',
-  'settings.gestures.drag': 'Mantén pulsada la franja de fecha y lugar y arrástrala arriba, abajo o a una esquina. El botón de captura se aparta.',
+  'settings.gestures.drag': 'Mantén pulsada la franja de fecha y lugar y arrástrala. En vertical puede ir arriba, abajo o a una esquina; en horizontal, solo arriba o abajo. El botón de captura se aparta.',
   'settings.gestures.viewerKeys': 'En el visor: + y − amplían y reducen, 0 restablece el zoom, y las flechas cambian de foto.',
   'settings.gestures.space': 'Pulsa la barra espaciadora en la cámara para hacer una foto, o para iniciar y detener un vídeo.',
   'settings.capture.heading': 'Botón de captura',

@@ -311,7 +311,7 @@ export const id: Messages = {
   'settings.gestures.doubleTap': 'Ketuk dua kali gambar: mengambil foto. Dalam mode Video, ketuk dua kali untuk mulai merekam, dan sekali lagi untuk berhenti.',
   'settings.gestures.swipe': 'Geser dari kanan ke kiri pada gambar untuk pindah ke Video; dari kiri ke kanan untuk kembali ke Foto.',
   'settings.gestures.pinch': 'Cubit gambar dengan dua jari untuk memperbesar kamera.',
-  'settings.gestures.drag': 'Tahan pita tanggal dan lokasi, lalu seret ke atas, bawah, atau pojok. Tombol ambil akan bergeser.',
+  'settings.gestures.drag': 'Tahan pita tanggal dan lokasi, lalu seret. Mode potret: ke atas, bawah, atau sudut; mode lanskap: hanya atas atau bawah. Tombol ambil ikut menyingkir.',
   'settings.gestures.viewerKeys': 'Di penampil: + dan − untuk memperbesar dan memperkecil, 0 mengatur ulang zoom, dan tombol panah untuk pindah foto.',
   'settings.gestures.space': 'Tekan tombol spasi di kamera untuk mengambil foto, atau memulai dan menghentikan video.',
   'settings.capture.heading': 'Tombol ambil',

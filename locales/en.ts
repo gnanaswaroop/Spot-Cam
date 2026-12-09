@@ -326,7 +326,7 @@ export const en = {
   'settings.gestures.doubleTap': 'Double tap the picture to take a photo. In Video mode, double tap to start recording, and again to stop.',
   'settings.gestures.swipe': 'Swipe right to left on the picture to switch to Video; left to right to go back to Photo.',
   'settings.gestures.pinch': 'Pinch the picture with two fingers to zoom the camera.',
-  'settings.gestures.drag': 'Hold the date and place band, then drag it to the top, the bottom or a corner. The capture button moves out of its way.',
+  'settings.gestures.drag': 'Hold the date and place band, then drag it. In portrait it can go to the top, the bottom or a corner; in landscape only to the top or the bottom. The capture button moves out of its way.',
   'settings.gestures.viewerKeys': 'In the viewer: + and − zoom, 0 resets the zoom, and the arrow keys move between photos.',
   'settings.gestures.space': 'Press the Space bar on the camera to take a photo, or to start and stop a video.',
   'settings.capture.heading': 'Capture button',
