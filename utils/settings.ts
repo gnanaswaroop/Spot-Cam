@@ -298,6 +298,16 @@ export function getLanguage(): LanguageCode | null {
   return isLanguage(saved) ? saved : null;
 }
 
+/** Puts every setting back to the defaults, the language included. Photos and videos are stored separately and are not touched. */
+export function resetSettings() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked: nothing was saved, so there is nothing to reset.
+  }
+  window.dispatchEvent(new Event(SETTINGS_CHANGED_EVENT));
+}
+
 /** Saves the chosen language. */
 export function setLanguage(code: LanguageCode) {
   if (!isLanguage(code)) return;

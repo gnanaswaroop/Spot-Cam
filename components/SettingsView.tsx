@@ -39,6 +39,7 @@ import {
   getVideoMaxMinutes,
   isCacheRadiusCustomised,
   setCacheRadiusM,
+  resetSettings,
   setLanguage,
   setMapService,
   setPhotoTtlMs,
@@ -129,6 +130,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
   const { t, tn, lang } = useT();
   const minutesLabel = (minutes: number) => tn('video.minutes', minutes);
   const ttlLabel = (ms: number | null) => t(PHOTO_TTL_OPTIONS.find(option => option.ms === ms)!.key as 'ttl.hour');
+  // Puts every setting back to the defaults after the person confirms; the page reloads so every control shows the defaults.
+  const resetAll = () => {
+    if (!window.confirm(t('settings.reset.confirm'))) return;
+    resetSettings();
+    window.location.reload();
+  };
+
   // The language: applied (its words load first) and kept as soon as it is chosen.
   const chooseLanguage = async (code: string) => {
     if (!isLanguage(code)) return;
@@ -264,163 +272,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
           {status}
         </p>
 
-        <Section id="language-heading" title={t('settings.language.heading')}>
-          <p className="text-sm text-gray-300">{t('settings.language.text')}</p>
-          <label htmlFor="language" className="block text-base">{t('settings.language.label')}</label>
-          <select
-            id="language"
-            value={lang}
-            onChange={e => void chooseLanguage(e.target.value)}
-            className="mt-1 min-h-11 rounded-md border border-gray-600 bg-gray-700 px-3 text-base text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-          >
-            {LANGUAGES.map(language => (
-              <option key={language.code} value={language.code} lang={language.code}>
-                {language.name}
-              </option>
-            ))}
-          </select>
-        </Section>
-
-        <Section id="cache-heading" title={t('settings.cache.heading')}>
-          <p className="text-sm text-gray-300">
-            {t('settings.cache.text')}
-          </p>
-          <p data-testid="cache-size" className="text-base">
-            {cache ? (
-              <>
-                <span className="font-semibold">{cache.count}</span> {t('settings.cache.inUse')} <span className="text-gray-400">{t('settings.cache.total', { max: cache.max })}</span>
-              </>
-            ) : (
-              t('common.loading')
-            )}
-          </p>
-          <ConfirmAction
-            label={t('settings.cache.clear')}
-            question={t('settings.cache.question')}
-            confirmLabel={t('settings.cache.confirm')}
-            onConfirm={() => {
-              geocoder.clearCache().then(() => {
-                forgetLastAddress();
-                refreshCache();
-                setStatus(t('settings.cache.cleared'));
-              });
-            }}
-            disabled={cache?.count === 0}
-          />
-        </Section>
-
-        <Section id="radius-heading" title={t('settings.radius.heading')}>
-          <p className="text-sm text-gray-300">
-            {t('settings.radius.text')}
-          </p>
-          <p className="text-sm text-gray-400" data-testid="radius-status">
-            {customised ? t('settings.radius.custom', { value: savedRadius }) : t('settings.radius.default', { value: DEFAULT_CACHE_RADIUS_M })}
-            {customised && (
-              <button
-                type="button"
-                className="ms-3 underline text-blue-300 hover:text-blue-200"
-                onClick={() => {
-                  applyRadius(DEFAULT_CACHE_RADIUS_M);
-                  setStatus(t('settings.radius.resetDone', { value: DEFAULT_CACHE_RADIUS_M }));
-                }}
-              >
-                {t('settings.radius.reset')}
-              </button>
-            )}
-          </p>
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col text-sm">
-              <span className="mb-1">{t('settings.radius.label')}</span>
-              <input
-                id="cache-radius"
-                type="number"
-                inputMode="numeric"
-                min={CACHE_RADIUS_MIN_M}
-                max={CACHE_RADIUS_MAX_M}
-                step={1}
-                value={draft}
-                onChange={e => setDraft(e.target.value)}
-                aria-invalid={!draftValid}
-                aria-describedby="radius-help"
-                className="w-28 rounded-md bg-gray-900 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </label>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!radiusChanged}
-              onClick={() => {
-                applyRadius(draftNumber);
-                setStatus(t('settings.radius.saved', { value: draftNumber }));
-              }}
-            >
-              {t('settings.radius.save')}
-            </button>
-          </div>
-          <p id="radius-help" className={`text-xs ${draftValid || draft === '' ? 'text-gray-400' : 'text-red-300'}`}>
-            {draftValid || draft === ''
-              ? t('settings.radius.help', { min: CACHE_RADIUS_MIN_M, max: CACHE_RADIUS_MAX_M })
-              : t('settings.radius.invalid', { min: CACHE_RADIUS_MIN_M, max: CACHE_RADIUS_MAX_M })}
-          </p>
-        </Section>
-
-        <Section id="maps-heading" title={t('settings.maps.heading')}>
-          <p className="text-sm text-gray-300">
-            {t('settings.maps.text')}
-          </p>
-          <fieldset className="space-y-2">
-            <legend className="sr-only">{t('settings.maps.legend')}</legend>
-            {MAP_SERVICES.map(service => (
-              <label key={service.id} className="flex min-h-11 items-center gap-3 text-base">
-                <input
-                  type="radio"
-                  name="map-service"
-                  value={service.id}
-                  checked={mapService === service.id}
-                  onChange={() => chooseMapService(service.id)}
-                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-                <span>
-                  {service.label}
-                  {service.id === 'google' && <span className="text-gray-400"> {t('common.default')}</span>}
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        </Section>
-
-        <Section id="capture-heading" title={t('settings.capture.heading')}>
-          <fieldset className="space-y-2">
-            <legend className="text-sm text-gray-300">{t('settings.capture.portrait')}</legend>
-            {(['top', 'side'] as const).map(position => (
-              <label key={`p-${position}`} className="flex min-h-11 items-center gap-3 text-base">
-                <input
-                  type="radio"
-                  name="capture-portrait"
-                  checked={capturePortrait === position}
-                  onChange={() => chooseCapturePortrait(position)}
-                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-                <span>{t(position === 'side' ? 'settings.capture.side' : 'settings.capture.top')}</span>
-              </label>
-            ))}
-            <legend className="pt-2 text-sm text-gray-300">{t('settings.capture.landscape')}</legend>
-            {(['right', 'left'] as const).map(position => (
-              <label key={`l-${position}`} className="flex min-h-11 items-center gap-3 text-base">
-                <input
-                  type="radio"
-                  name="capture-landscape"
-                  checked={captureLandscape === position}
-                  onChange={() => chooseCaptureLandscape(position)}
-                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-                <span>{t(position === 'right' ? 'settings.capture.right' : 'settings.capture.left')}</span>
-              </label>
-            ))}
-          </fieldset>
-          <p className="pt-2 text-sm text-gray-400">{t('settings.capture.note')}</p>
-        </Section>
-
         <Section id="stamp-heading" title={t('settings.stamp.heading')}>
           <fieldset className="space-y-2">
             <legend className="sr-only">{t('settings.stamp.heading')}</legend>
@@ -474,21 +325,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
           </div>
         </Section>
 
-        <Section id="signature-heading" title={t('settings.signature.heading')}>
-          <label className="flex min-h-11 items-start gap-3 text-base">
-            <input
-              type="checkbox"
-              checked={signature}
-              onChange={e => chooseSignature(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-            <span>
-              {t('settings.signature.label')}
-              <span className="block text-sm text-gray-400">
-                {t('settings.signature.help', { text: shareSignature(window.location.origin).replace(/\n/g, ' ') })}
-              </span>
-            </span>
-          </label>
+        <Section id="capture-heading" title={t('settings.capture.heading')}>
+          <fieldset className="space-y-2">
+            <legend className="text-sm text-gray-300">{t('settings.capture.portrait')}</legend>
+            {(['top', 'side'] as const).map(position => (
+              <label key={`p-${position}`} className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="radio"
+                  name="capture-portrait"
+                  checked={capturePortrait === position}
+                  onChange={() => chooseCapturePortrait(position)}
+                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                <span>{t(position === 'side' ? 'settings.capture.side' : 'settings.capture.top')}</span>
+              </label>
+            ))}
+            <legend className="pt-2 text-sm text-gray-300">{t('settings.capture.landscape')}</legend>
+            {(['right', 'left'] as const).map(position => (
+              <label key={`l-${position}`} className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="radio"
+                  name="capture-landscape"
+                  checked={captureLandscape === position}
+                  onChange={() => chooseCaptureLandscape(position)}
+                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                <span>{t(position === 'right' ? 'settings.capture.right' : 'settings.capture.left')}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="pt-2 text-sm text-gray-400">{t('settings.capture.note')}</p>
         </Section>
 
         <Section id="video-heading" title={t('settings.video.heading')}>
@@ -597,16 +463,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
           />
         </Section>
 
-        <Section id="friend-heading" title={t('settings.friend.heading')}>
-          <button
-            type="button"
-            onClick={tellFriend}
-            className="min-h-11 rounded-full bg-blue-600 px-6 font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500"
-          >
-            {t('landing.shareSite')}
-          </button>
-        </Section>
-
         {/* Read-only: what the camera responds to, so people know these are there. */}
         <Section id="gestures-heading" title={t('settings.gestures.heading')}>
           <ul className="list-disc space-y-2 ps-6 text-sm text-gray-300">
@@ -619,11 +475,176 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
           </ul>
         </Section>
 
+        <Section id="maps-heading" title={t('settings.maps.heading')}>
+          <p className="text-sm text-gray-300">
+            {t('settings.maps.text')}
+          </p>
+          <fieldset className="space-y-2">
+            <legend className="sr-only">{t('settings.maps.legend')}</legend>
+            {MAP_SERVICES.map(service => (
+              <label key={service.id} className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="radio"
+                  name="map-service"
+                  value={service.id}
+                  checked={mapService === service.id}
+                  onChange={() => chooseMapService(service.id)}
+                  className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                <span>
+                  {service.label}
+                  {service.id === 'google' && <span className="text-gray-400"> {t('common.default')}</span>}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </Section>
+
+        <Section id="signature-heading" title={t('settings.signature.heading')}>
+          <label className="flex min-h-11 items-start gap-3 text-base">
+            <input
+              type="checkbox"
+              checked={signature}
+              onChange={e => chooseSignature(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+            <span>
+              {t('settings.signature.label')}
+              <span className="block text-sm text-gray-400">
+                {t('settings.signature.help', { text: shareSignature(window.location.origin).replace(/\n/g, ' ') })}
+              </span>
+            </span>
+          </label>
+        </Section>
+
+        <Section id="language-heading" title={t('settings.language.heading')}>
+          <p className="text-sm text-gray-300">{t('settings.language.text')}</p>
+          <label htmlFor="language" className="block text-base">{t('settings.language.label')}</label>
+          <select
+            id="language"
+            value={lang}
+            onChange={e => void chooseLanguage(e.target.value)}
+            className="mt-1 min-h-11 rounded-md border border-gray-600 bg-gray-700 px-3 text-base text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+          >
+            {LANGUAGES.map(language => (
+              <option key={language.code} value={language.code} lang={language.code}>
+                {language.name}
+              </option>
+            ))}
+          </select>
+        </Section>
+
+        <Section id="cache-heading" title={t('settings.cache.heading')}>
+          <p className="text-sm text-gray-300">
+            {t('settings.cache.text')}
+          </p>
+          <p data-testid="cache-size" className="text-base">
+            {cache ? (
+              <>
+                <span className="font-semibold">{cache.count}</span> {t('settings.cache.inUse')} <span className="text-gray-400">{t('settings.cache.total', { max: cache.max })}</span>
+              </>
+            ) : (
+              t('common.loading')
+            )}
+          </p>
+          <ConfirmAction
+            label={t('settings.cache.clear')}
+            question={t('settings.cache.question')}
+            confirmLabel={t('settings.cache.confirm')}
+            onConfirm={() => {
+              geocoder.clearCache().then(() => {
+                forgetLastAddress();
+                refreshCache();
+                setStatus(t('settings.cache.cleared'));
+              });
+            }}
+            disabled={cache?.count === 0}
+          />
+        </Section>
+
+        <Section id="radius-heading" title={t('settings.radius.heading')}>
+          <p className="text-sm text-gray-300">
+            {t('settings.radius.text')}
+          </p>
+          <p className="text-sm text-gray-400" data-testid="radius-status">
+            {customised ? t('settings.radius.custom', { value: savedRadius }) : t('settings.radius.default', { value: DEFAULT_CACHE_RADIUS_M })}
+            {customised && (
+              <button
+                type="button"
+                className="ms-3 underline text-blue-300 hover:text-blue-200"
+                onClick={() => {
+                  applyRadius(DEFAULT_CACHE_RADIUS_M);
+                  setStatus(t('settings.radius.resetDone', { value: DEFAULT_CACHE_RADIUS_M }));
+                }}
+              >
+                {t('settings.radius.reset')}
+              </button>
+            )}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col text-sm">
+              <span className="mb-1">{t('settings.radius.label')}</span>
+              <input
+                id="cache-radius"
+                type="number"
+                inputMode="numeric"
+                min={CACHE_RADIUS_MIN_M}
+                max={CACHE_RADIUS_MAX_M}
+                step={1}
+                value={draft}
+                onChange={e => setDraft(e.target.value)}
+                aria-invalid={!draftValid}
+                aria-describedby="radius-help"
+                className="w-28 rounded-md bg-gray-900 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+            </label>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!radiusChanged}
+              onClick={() => {
+                applyRadius(draftNumber);
+                setStatus(t('settings.radius.saved', { value: draftNumber }));
+              }}
+            >
+              {t('settings.radius.save')}
+            </button>
+          </div>
+          <p id="radius-help" className={`text-xs ${draftValid || draft === '' ? 'text-gray-400' : 'text-red-300'}`}>
+            {draftValid || draft === ''
+              ? t('settings.radius.help', { min: CACHE_RADIUS_MIN_M, max: CACHE_RADIUS_MAX_M })
+              : t('settings.radius.invalid', { min: CACHE_RADIUS_MIN_M, max: CACHE_RADIUS_MAX_M })}
+          </p>
+        </Section>
+
+        <Section id="friend-heading" title={t('settings.friend.heading')}>
+          <button
+            type="button"
+            onClick={tellFriend}
+            className="min-h-11 rounded-full bg-blue-600 px-6 font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500"
+          >
+            {t('landing.shareSite')}
+          </button>
+        </Section>
+
         <Section id="about-heading" title={t('settings.about.heading')}>
           <p className="text-sm text-gray-300">{t('settings.about.version', { version: APP_VERSION })}</p>
           <p className="text-sm text-gray-300">
             <time dateTime={BUILT_AT}>{t('settings.about.updated', { when: formatUpdated(BUILT_AT, lang) })}</time>
           </p>
+        </Section>
+
+        {/* Last on purpose: it puts every setting back, so it is kept out of the way of the everyday ones. */}
+        <Section id="reset-heading" title={t('settings.reset.heading')}>
+          <p className="text-sm text-gray-300">{t('settings.reset.help')}</p>
+          <button
+            type="button"
+            data-testid="reset-settings"
+            onClick={resetAll}
+            className="min-h-11 rounded-full border border-red-400 px-6 font-semibold text-red-300 hover:bg-red-950/40 focus:outline-none focus:ring-2 focus:ring-red-400"
+          >
+            {t('settings.reset.button')}
+          </button>
         </Section>
       </main>
     </div>
