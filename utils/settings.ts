@@ -18,14 +18,14 @@ export const CACHE_RADIUS_MAX_M = 500;
 /** Where the stamp text goes on the picture: across the top (the default) or the bottom. */
 export type StampPosition = 'top' | 'bottom';
 
-/** Where the capture button sits in portrait (the bottom, or the top) and in landscape (the right, or the left). */
-export type CapturePortrait = 'bottom' | 'top';
+/** Where the capture button goes in portrait when the date and place text is at the bottom: the top (the default), or an upright side column. */
+export type CapturePortrait = 'top' | 'side';
 export type CaptureLandscape = 'right' | 'left';
 
 interface StoredSettings {
   /** Where the on-screen date and place band was last put (see utils/infoDock.ts). Missing means across the top. */
   infoDock?: InfoDock;
-  /** Where the capture bar sits in portrait. Missing means the bottom. */
+  /** Where the capture bar goes in portrait when the text is at the bottom. Missing means the top. */
   capturePortrait?: CapturePortrait;
   /** Where the capture bar sits in landscape. Missing means the right. */
   captureLandscape?: CaptureLandscape;
@@ -167,14 +167,14 @@ export function setStampPosition(position: StampPosition) {
   setInfoDock(position === 'bottom' ? 'bottom' : 'top');
 }
 
-/** Where the capture bar sits in portrait: the bottom (the default) or the top. */
+/** Where the capture bar goes in portrait when the text is at the bottom: the top (the default) or a side column. */
 export function getCapturePortrait(): CapturePortrait {
-  return readStored().capturePortrait === 'top' ? 'top' : 'bottom';
+  return readStored().capturePortrait === 'side' ? 'side' : 'top';
 }
 
 export function setCapturePortrait(position: CapturePortrait) {
   const settings = readStored();
-  if (position === 'bottom') delete settings.capturePortrait;
+  if (position === 'top') delete settings.capturePortrait;
   else settings.capturePortrait = position;
   writeStored(settings);
 }
