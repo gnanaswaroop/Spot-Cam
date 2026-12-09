@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_INFO_DOCK, captureBarSides, dockFromPoint, isInfoDock } from '../../utils/infoDock';
 
-const chosen = { portrait: 'bottom' as const, landscape: 'right' as const };
+const chosen = { portrait: 'top' as const, landscape: 'right' as const };
 
 describe('where the info band lands', () => {
   const W = 300;
@@ -26,19 +26,21 @@ describe('where the info band lands', () => {
 });
 
 describe('where the capture bar goes so the band does not cover it', () => {
-  it('moves to the bottom when the band is across the top in portrait', () => {
-    expect(captureBarSides('top', { ...chosen, portrait: 'top' }).portrait).toBe('bottom');
+  it('is along the bottom while the band is across the top (the default)', () => {
+    expect(captureBarSides('top', chosen).portrait).toBe('bottom');
     expect(captureBarSides('top-left', chosen).portrait).toBe('bottom');
   });
 
-  it('stands at the side when the band is across the bottom in portrait', () => {
-    expect(captureBarSides('bottom-right', chosen).portrait).toBe('side');
-    expect(captureBarSides('bottom', chosen).portrait).toBe('side');
+  it('goes to the top when the band is across the bottom (the default)', () => {
+    expect(captureBarSides('bottom-right', chosen).portrait).toBe('top');
+    expect(captureBarSides('bottom', chosen).portrait).toBe('top');
   });
 
-  it('only puts the bar at the top when that is chosen and the band is not there', () => {
-    expect(captureBarSides('bottom', { ...chosen, portrait: 'top' }).portrait).toBe('top');
-    expect(captureBarSides('top', { ...chosen, portrait: 'top' }).portrait).toBe('bottom');
+  it('stands at the side when the band is across the bottom and a side column is chosen', () => {
+    const side = { ...chosen, portrait: 'side' as const };
+    expect(captureBarSides('bottom-right', side).portrait).toBe('side');
+    expect(captureBarSides('bottom', side).portrait).toBe('side');
+    expect(captureBarSides('top', side).portrait).toBe('bottom');
   });
 
   it('moves to the other side in landscape when the band is in a corner on one side', () => {
@@ -47,7 +49,7 @@ describe('where the capture bar goes so the band does not cover it', () => {
   });
 
   it('keeps the chosen side in landscape when the band is in the middle', () => {
-    expect(captureBarSides('top', { portrait: 'bottom', landscape: 'left' }).landscape).toBe('left');
+    expect(captureBarSides('top', { portrait: 'top', landscape: 'left' }).landscape).toBe('left');
     expect(captureBarSides('bottom', chosen).landscape).toBe('right');
   });
 });

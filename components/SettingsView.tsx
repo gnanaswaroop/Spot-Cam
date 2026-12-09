@@ -169,7 +169,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
     setStatus(t('settings.maps.saved', { name: MAP_SERVICES.find(s => s.id === service)!.label }));
   };
 
-  // Where the capture bar sits: top or bottom in portrait, left or right in landscape; saved as soon as it is chosen.
+  // Where the capture bar goes: in portrait when the text is at the bottom (the top, or a side column), and in landscape the left or right; saved as soon as it is chosen.
   const [capturePortrait, setCapturePortraitState] = useState<CapturePortrait>(getCapturePortrait);
   const [captureLandscape, setCaptureLandscapeState] = useState<CaptureLandscape>(getCaptureLandscape);
   const chooseCapturePortrait = (position: CapturePortrait) => {
@@ -392,7 +392,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
         <Section id="capture-heading" title={t('settings.capture.heading')}>
           <fieldset className="space-y-2">
             <legend className="text-sm text-gray-300">{t('settings.capture.portrait')}</legend>
-            {(['bottom', 'top'] as const).map(position => (
+            {(['top', 'side'] as const).map(position => (
               <label key={`p-${position}`} className="flex min-h-11 items-center gap-3 text-base">
                 <input
                   type="radio"
@@ -401,7 +401,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ photoCount, photoTim
                   onChange={() => chooseCapturePortrait(position)}
                   className="h-5 w-5 accent-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
                 />
-                <span>{t(position === 'bottom' ? 'settings.capture.bottom' : 'settings.capture.top')}</span>
+                <span>{t(position === 'side' ? 'settings.capture.side' : 'settings.capture.top')}</span>
               </label>
             ))}
             <legend className="pt-2 text-sm text-gray-300">{t('settings.capture.landscape')}</legend>
