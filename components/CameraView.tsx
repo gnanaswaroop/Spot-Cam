@@ -17,7 +17,7 @@ import { drawStamp, type StampText } from '../utils/stamp';
 import { startRecording, type Recording } from '../utils/videoRecorder';
 import { canRecordVideo, formatDuration } from '../utils/video';
 import { getCaptureLandscape, getCapturePortrait, getInfoDock, getRecordSound, getStampMap, getStampPlace, getStampPosition, getStampTime, getVideoEnabled, getVideoMaxMinutes, setInfoDock } from '../utils/settings';
-import { type InfoDock, captureBarSides, dockFromPoint } from '../utils/infoDock';
+import { type InfoDock, captureBarSides, dockForOrientation, dockFromPoint } from '../utils/infoDock';
 import { makeThumbnail } from '../utils/thumbnail';
 import { useCameraRecovery } from '../hooks/useCameraRecovery';
 import { continuousModes, openingZoom, pickWideLens, videoRequests, worthAskingAgain } from '../utils/cameraSettings';
@@ -77,7 +77,7 @@ const bandPlace = (dock: InfoDock, leftBar: boolean, portraitBar: 'left' | 'righ
   return leftBar ? `${vertical} ${portraitInset} text-center short:left-24 short:right-0${topClear}` : `${vertical} ${portraitInset} text-center short:left-0 short:right-24${topClear}`;
 };
 
-const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, portraitBar, onMove, mapUrl, mapSide }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; portraitBar: 'left' | 'right' | null; onMove: (dock: InfoDock) => void; mapUrl: string | null; mapSide: 'left' | 'right' }) => {
+const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, onOpenSettings, dock, leftBar, portraitBar, landscape, onMove, mapUrl, mapSide }: { location: GeolocationData | null; addressStatus: AddressStatus; dateTime: string; onHome: () => void; onRetryAddress: () => void; onOpenSettings: () => void; dock: InfoDock; leftBar: boolean; portraitBar: 'left' | 'right' | null; landscape: boolean; onMove: (dock: InfoDock) => void; mapUrl: string | null; mapSide: 'left' | 'right' }) => {
   const { t } = useT();
   // With a small map the text sits at the other end of the band, as in the saved picture.
   const withMap = Boolean(mapUrl);
@@ -109,14 +109,15 @@ const Overlay = ({ location, addressStatus, dateTime, onHome, onRetryAddress, on
       if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > HOLD_SLOP_PX) endPress();
       return;
     }
-    setOffset({ x: e.clientX - p.x, y: e.clientY - p.y });
+    // In landscape the band follows the finger up and down only, the way it will dock.
+    setOffset({ x: landscape ? 0 : e.clientX - p.x, y: e.clientY - p.y });
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const p = press.current;
     if (!p || p.id !== e.pointerId) return;
     const wasMoving = p.moving;
     endPress();
-    if (wasMoving) onMove(dockFromPoint(e.clientX, e.clientY, window.innerWidth, window.innerHeight));
+    if (wasMoving) onMove(dockFromPoint(e.clientX, e.clientY, window.innerWidth, window.innerHeight, landscape));
   };
   return (
     <div
@@ -242,11 +243,21 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
   const [captureLandscape] = useState(getCaptureLandscape);
   // The on-screen info band can be moved; the capture bar goes to the other side wherever the band would cover it.
   const [infoDock, setInfoDockState] = useState<InfoDock>(getInfoDock);
+  // In landscape the band is only ever across the top or the bottom (see utils/infoDock.ts), so it follows the screen turning.
+  const [landscape, setLandscape] = useState(() => window.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches ?? false);
+  useEffect(() => {
+    const query = window.matchMedia?.('(orientation: landscape) and (max-height: 500px)');
+    if (!query) return;
+    const update = () => setLandscape(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const shownDock = dockForOrientation(infoDock, landscape);
   const onMoveInfo = (dock: InfoDock) => {
     setInfoDock(dock);
     setInfoDockState(dock);
   };
-  const sides = captureBarSides(infoDock, { portrait: capturePortrait, landscape: captureLandscape });
+  const sides = captureBarSides(shownDock, { portrait: capturePortrait, landscape: captureLandscape });
   // With the band across the bottom the capture controls stand in an upright column at the side, in portrait too.
   const upright = sides.portrait === 'side';
   const [mode, setMode] = useState<'photo' | 'video'>('photo');
@@ -625,7 +636,7 @@ export const CameraView: React.FC<CameraViewProps> = ({ onCapture, onVideo, onSw
           <span className="text-xs font-semibold leading-none tracking-tight">SpotCam</span>
         </button>
       )}
-      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={infoDock} leftBar={sides.landscape === 'left'} portraitBar={upright ? sides.landscape : null} onMove={onMoveInfo} mapUrl={getStampMap() !== 'off' ? miniMap.url : null} mapSide={getStampMap() === 'left' ? 'left' : 'right'} />
+      <Overlay location={location} addressStatus={addressStatus} dateTime={dateTime} onHome={onHome} onRetryAddress={retryAddress} onOpenSettings={onOpenSettings} dock={shownDock} leftBar={sides.landscape === 'left'} portraitBar={upright ? sides.landscape : null} landscape={landscape} onMove={onMoveInfo} mapUrl={getStampMap() !== 'off' ? miniMap.url : null} mapSide={getStampMap() === 'left' ? 'left' : 'right'} />
       
       {/* Location permission is required: the stamp is the whole point of the app */}
       {locationBlocked && !error && (

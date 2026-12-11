@@ -311,7 +311,7 @@ export const ja: Messages = {
   'settings.gestures.doubleTap': '写真を2回タップ：写真を撮ります。ビデオモードでは、2回タップで録画を開始し、もう一度2回タップで停止します。',
   'settings.gestures.swipe': '写真の上で右から左にスワイプするとビデオ、左から右にスワイプすると写真に戻ります。',
   'settings.gestures.pinch': '2本の指で画面をピンチすると、カメラがズームします。',
-  'settings.gestures.drag': '日時と場所の帯を長押しして、上・下・角へドラッグできます。置いた場所に応じて撮影ボタンが避けます。',
+  'settings.gestures.drag': '日時と場所の帯を押さえたまま動かします。縦向きでは上・下・四隅に置け、横向きでは上か下だけです。撮影ボタンは邪魔にならないよう移動します。',
   'settings.gestures.viewerKeys': 'ビューアー：+ と − で拡大・縮小、0 でリセット、矢印キーで写真を切り替えます。',
   'settings.gestures.space': 'カメラでスペースキーを押すと、写真を撮影するか、動画の開始と停止ができます。',
   'settings.capture.heading': 'シャッターボタン',

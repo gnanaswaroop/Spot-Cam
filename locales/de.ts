@@ -311,7 +311,7 @@ export const de: Messages = {
   'settings.gestures.doubleTap': 'Bild doppelt antippen: macht ein Foto. Im Videomodus startet ein Doppeltipp die Aufnahme, der nächste stoppt sie.',
   'settings.gestures.swipe': 'Auf dem Bild von rechts nach links wischen für Video, von links nach rechts zurück zu Foto.',
   'settings.gestures.pinch': 'Mit zwei Fingern auf das Bild zusammen- oder auseinanderziehen, um die Kamera zu zoomen.',
-  'settings.gestures.drag': 'Das Band mit Datum und Ort gedrückt halten und an den oberen, unteren Rand oder in eine Ecke ziehen. Der Auslöser weicht dann aus.',
+  'settings.gestures.drag': 'Halten Sie das Datums- und Ortsband und ziehen Sie es. Hochformat: oben, unten oder in eine Ecke. Querformat: nur oben oder unten. Der Auslöser weicht dabei aus.',
   'settings.gestures.viewerKeys': 'Im Betrachter: + und − zoomen, 0 setzt den Zoom zurück, und die Pfeiltasten wechseln zwischen Fotos.',
   'settings.gestures.space': 'Drücke auf der Kamera die Leertaste, um ein Foto aufzunehmen oder ein Video zu starten und zu beenden.',
   'settings.capture.heading': 'Auslöser',

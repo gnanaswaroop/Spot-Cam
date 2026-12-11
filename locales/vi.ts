@@ -311,7 +311,7 @@ export const vi: Messages = {
   'settings.gestures.doubleTap': 'Chạm đúp vào ảnh: chụp ảnh. Ở chế độ Video, chạm đúp để bắt đầu quay, và chạm đúp lần nữa để dừng.',
   'settings.gestures.swipe': 'Vuốt từ phải sang trái trên ảnh để chuyển sang Video; từ trái sang phải để quay lại Ảnh.',
   'settings.gestures.pinch': 'Chụm hoặc dang hai ngón tay trên ảnh để thu phóng camera.',
-  'settings.gestures.drag': 'Giữ thanh ngày giờ và địa điểm, rồi kéo lên trên, xuống dưới hoặc vào một góc. Nút chụp sẽ tránh ra.',
+  'settings.gestures.drag': 'Giữ dải ngày và địa điểm rồi kéo. Chế độ dọc: lên trên, xuống dưới hoặc góc; chế độ ngang: chỉ lên trên hoặc xuống dưới. Nút chụp sẽ tránh sang bên.',
   'settings.gestures.viewerKeys': 'Trong trình xem: + và − thu phóng, 0 đặt lại thu phóng, phím mũi tên chuyển giữa các ảnh.',
   'settings.gestures.space': 'Nhấn phím cách trong máy ảnh để chụp ảnh, hoặc bắt đầu và dừng quay video.',
   'settings.capture.heading': 'Nút chụp',

@@ -311,7 +311,7 @@ export const tr: Messages = {
   'settings.gestures.doubleTap': 'Görüntüye iki kez dokunun: fotoğraf çeker. Video modunda iki kez dokunarak kaydı başlatın, tekrar iki kez dokunarak durdurun.',
   'settings.gestures.swipe': 'Görüntüde sağdan sola kaydırarak Video’ya, soldan sağa kaydırarak Fotoğraf’a geçin.',
   'settings.gestures.pinch': 'Görüntüyü iki parmakla çimdikleyerek kameranın yakınlığını ayarlayın.',
-  'settings.gestures.drag': 'Tarih ve konum şeridini basılı tutup üste, alta ya da bir köşeye sürükleyin. Çekim düğmesi kenara çekilir.',
+  'settings.gestures.drag': 'Tarih ve yer bandını basılı tutup sürükleyin. Dikey modda üst, alt ya da bir köşe; yatay modda yalnızca üst ya da alt. Çekim düğmesi kenara çekilir.',
   'settings.gestures.viewerKeys': 'Görüntüleyicide: + ve − yakınlaştırır, 0 yakınlaştırmayı sıfırlar, ok tuşları fotoğraflar arasında gezer.',
   'settings.gestures.space': 'Kamerada boşluk tuşuna basarak fotoğraf çekebilir veya videoyu başlatıp durdurabilirsiniz.',
   'settings.capture.heading': 'Çekim düğmesi',

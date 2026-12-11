@@ -53,7 +53,9 @@ const overlap = (a: { x: number; y: number; width: number; height: number }, b: 
 
 for (const [orientation, size] of sizes) {
   test.describe(`docking the band (${orientation})`, () => {
-    for (const [label, fx, fy, dock] of drops) {
+    for (const [label, fx, fy, portraitDock] of drops) {
+      // In landscape the band only goes across the top or the bottom: a left or right drop docks to that edge, not a corner.
+      const dock = orientation === 'landscape' ? portraitDock.replace(/-(left|right)$/, '') : portraitDock;
       test(`let go ${label}: docks ${dock}, against the ${dock.startsWith('top') ? 'top' : 'bottom'} edge`, async ({ page, context }) => {
         await openCamera(page, context, size);
         await holdAndDrag(page, { x: size.width * fx, y: size.height * fy });
@@ -62,8 +64,8 @@ for (const [orientation, size] of sizes) {
         const band = (await page.getByTestId('stamp-overlay').boundingBox())!;
         if (dock.startsWith('top')) expect(Math.round(band.y)).toBeLessThanOrEqual(1);
         else expect(Math.round(band.y + band.height)).toBeGreaterThanOrEqual(size.height - 1);
-        if (dock.endsWith('left')) expect(Math.round(band.x)).toBeLessThanOrEqual(1);
-        if (dock.endsWith('right')) expect(Math.round(band.x + band.width)).toBeGreaterThanOrEqual(size.width - 1);
+        if (orientation === 'portrait' && portraitDock.endsWith('left')) expect(Math.round(band.x)).toBeLessThanOrEqual(1);
+        if (orientation === 'portrait' && portraitDock.endsWith('right')) expect(Math.round(band.x + band.width)).toBeGreaterThanOrEqual(size.width - 1);
 
         // The map stays inside the band, and the capture bar is not under it.
         const map = (await page.getByTestId('live-map').boundingBox())!;
@@ -97,3 +99,19 @@ for (const [orientation, size] of sizes) {
     });
   });
 }
+
+test.describe('moving the band in landscape', () => {
+  test('while it is held, the band follows the finger up and down only, not sideways', async ({ page, context }) => {
+    await openCamera(page, context, { width: 844, height: 390 });
+    const before = (await page.getByTestId('stamp-overlay').boundingBox())!;
+    const from = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.mouse.move(60, 330, { steps: 12 }); // far left, and down
+    const during = (await page.getByTestId('stamp-overlay').boundingBox())!;
+    await page.mouse.up();
+    expect(Math.abs(during.x - before.x)).toBeLessThanOrEqual(1);
+    expect(during.y).toBeGreaterThan(before.y + 20);
+  });
+});

@@ -311,7 +311,7 @@ export const pt: Messages = {
   'settings.gestures.doubleTap': 'Toque duas vezes na imagem: tira uma foto. No modo Vídeo, toque duas vezes para começar a gravar e outra vez para parar.',
   'settings.gestures.swipe': 'Deslize da direita para a esquerda na imagem para ir para Vídeo; da esquerda para a direita para voltar para Foto.',
   'settings.gestures.pinch': 'Belisque a imagem com dois dedos para dar zoom na câmera.',
-  'settings.gestures.drag': 'Mantenha pressionada a faixa de data e local e arraste-a para o topo, a base ou um canto. O botão de captura sai do caminho.',
+  'settings.gestures.drag': 'Segure a faixa de data e local e arraste. Na vertical, ela pode ir ao topo, à base ou a um canto; na horizontal, só ao topo ou à base. O botão de captura sai do caminho.',
   'settings.gestures.viewerKeys': 'No visualizador: + e − ampliam e reduzem, 0 redefine o zoom, e as setas mudam de foto.',
   'settings.gestures.space': 'Pressione a barra de espaço na câmera para tirar uma foto, ou iniciar e parar um vídeo.',
   'settings.capture.heading': 'Botão de captura',

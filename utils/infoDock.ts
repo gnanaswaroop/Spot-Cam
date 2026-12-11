@@ -15,13 +15,24 @@ export const isInfoDock = (value: unknown): value is InfoDock => (INFO_DOCKS as 
 
 /**
  * The spot the band lands in, from where it was let go on a screen of `width` by `height`. The screen is split in thirds
- * across and in halves down.
+ * across and in halves down. In landscape only the halves count: the capture column is at one side, so the band goes across
+ * the top or the bottom, and a left or right drop does not move it.
  */
-export function dockFromPoint(x: number, y: number, width: number, height: number): InfoDock {
+export function dockFromPoint(x: number, y: number, width: number, height: number, landscape = false): InfoDock {
   const vertical = y < height / 2 ? 'top' : 'bottom';
+  if (landscape) return vertical;
   const horizontal = x < width / 3 ? 'left' : x > (2 * width) / 3 ? 'right' : 'centre';
   if (horizontal === 'centre') return vertical;
   return `${vertical}-${horizontal}` as InfoDock;
+}
+
+/**
+ * The spot the band is shown in. In landscape a band in a corner is shown on its top or bottom edge, so it never pushes the
+ * capture column; in portrait it is shown where it was put.
+ */
+export function dockForOrientation(dock: InfoDock, landscape: boolean): InfoDock {
+  if (!landscape) return dock;
+  return dock.startsWith('top') ? 'top' : 'bottom';
 }
 
 /**

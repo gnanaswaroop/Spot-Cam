@@ -311,7 +311,7 @@ export const fr: Messages = {
   'settings.gestures.doubleTap': 'Double-touchez l’image : prend une photo. En mode Vidéo, double-touchez pour lancer l’enregistrement, puis à nouveau pour l’arrêter.',
   'settings.gestures.swipe': 'Glissez de droite à gauche sur l’image pour passer en Vidéo ; de gauche à droite pour revenir en Photo.',
   'settings.gestures.pinch': 'Pincez l’image avec deux doigts pour zoomer avec la caméra.',
-  'settings.gestures.drag': 'Maintenez la bande date et lieu et faites-la glisser en haut, en bas ou dans un coin. Le bouton de capture s’écarte.',
+  'settings.gestures.drag': 'Maintenez la bande date et lieu, puis faites-la glisser. En portrait, elle peut aller en haut, en bas ou dans un coin ; en paysage, seulement en haut ou en bas. Le bouton de capture s’écarte.',
   'settings.gestures.viewerKeys': 'Dans la visionneuse : + et − zooment, 0 réinitialise le zoom, et les flèches changent de photo.',
   'settings.gestures.space': 'Appuyez sur la barre d’espace dans l’appareil photo pour prendre une photo, ou démarrer et arrêter une vidéo.',
   'settings.capture.heading': 'Bouton de capture',
